@@ -1,11 +1,12 @@
 /**
  * 🐢 AetherCast - Main Application Component
+ * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Root React component that orchestrates the entire UI.
  * 🐢 Handles initialization, permission checks, and layout composition.
  * 🐢
  * 🐢 @module App
- * 🐢 @author AetherCast Team
+ * 🐢 @author Eren (@AarontheGalaxy)
  */
 
 import { useEffect } from 'react';

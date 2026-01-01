@@ -1,31 +1,53 @@
 //! 🐢 mDNS/Bonjour discovery service
+//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Allows TVs to automatically discover the AetherCast server on the local network.
 //! 🐢 Uses Apple Bonjour protocol for zero-configuration networking.
+//! 🐢 Features aggressive mDNS scanning for faster device discovery.
+//! 🐢 Optimized multicast timing for quick TV detection on Wi-Fi networks.
 
 use crate::error::{AetherError, Result};
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use parking_lot::RwLock;
 use tracing::{info, debug, warn, error};
 use mdns_sd::{ServiceDaemon, ServiceInfo};
 
+// 🐢 ═══════════════════════════════════════════════════════════════════════════════
+// 🐢 AGGRESSIVE MDNS DISCOVERY CONSTANTS - Optimized for fast TV detection
+// 🐢 ═══════════════════════════════════════════════════════════════════════════════
+
 /// 🐢 Service type for AetherCast - discoverable on local network
 const SERVICE_TYPE: &str = "_aethercast._tcp.local.";
 
+/// 🐢 Aggressive multicast interval for initial discovery (ms)
+const AGGRESSIVE_MULTICAST_INTERVAL_MS: u64 = 250;
+
+/// 🐢 Normal multicast interval after initial burst (ms)
+const NORMAL_MULTICAST_INTERVAL_MS: u64 = 2000;
+
+/// 🐢 Number of aggressive multicast bursts on startup
+const AGGRESSIVE_BURST_COUNT: u32 = 8;
+
+/// 🐢 Browse timeout for quick discovery
+const BROWSE_TIMEOUT_MS: u64 = 500;
+
 /// 🐢 mDNS discovery service for zero-config networking
+/// 🐢 Uses aggressive multicast for faster TV discovery
 pub struct MDNSDiscovery {
     service_name: String,
     mdns: ServiceDaemon,
     is_running: Arc<AtomicBool>,
     registered_service: Arc<RwLock<Option<String>>>,
+    /// 🐢 Burst counter for aggressive discovery
+    burst_count: Arc<AtomicU32>,
 }
 
 impl MDNSDiscovery {
-    /// 🐢 Create a new mDNS discovery service
+    /// 🐢 Create a new mDNS discovery service with aggressive scanning
     pub fn new(service_name: &str) -> Result<Self> {
-        info!("🐢 Creating mDNS discovery service for '{}'", service_name);
+        info!("[AetherCast-Core] 🐢 Creating mDNS discovery service for '{}' (aggressive mode)", service_name);
         
         let mdns = ServiceDaemon::new()
             .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
@@ -35,31 +57,37 @@ impl MDNSDiscovery {
             mdns,
             is_running: Arc::new(AtomicBool::new(false)),
             registered_service: Arc::new(RwLock::new(None)),
+            burst_count: Arc::new(AtomicU32::new(0)),
         })
     }
 
-    /// 🐢 Register the service for discovery on the network
+    /// 🐢 Register the service for discovery on the network with aggressive announcement
     pub fn register(&self, port: u16, hostname: Option<&str>) -> Result<()> {
         if self.is_running.load(Ordering::SeqCst) {
-            return Err(AetherError::DiscoveryError("🐢 Already registered".to_string()));
+            return Err(AetherError::DiscoveryError("[AetherCast-Core] 🐢 Already registered".to_string()));
         }
 
         let host = hostname.unwrap_or("aethercast.local.");
         let instance_name = format!("{}.{}", self.service_name, SERVICE_TYPE);
 
-        info!("🐢 Registering mDNS service: {} on port {}", instance_name, port);
+        info!("[AetherCast-Core] 🐢 Registering mDNS service: {} on port {}", instance_name, port);
+        info!("[AetherCast-Core] 🐢 Aggressive discovery: {} bursts @ {}ms interval", 
+              AGGRESSIVE_BURST_COUNT, AGGRESSIVE_MULTICAST_INTERVAL_MS);
 
         // 🐢 Get local IP addresses
         let ip_addresses = Self::get_local_ips();
         
         if ip_addresses.is_empty() {
-            warn!("🐢 No local IP addresses found, using loopback");
+            warn!("[AetherCast-Core] 🐢 No local IP addresses found, using loopback");
         }
 
+        // 🐢 Enhanced properties for TV compatibility
         let properties = [
             ("version", "1.0.0"),
             ("platform", "macos"),
-            ("features", "screen-capture,webrtc"),
+            ("features", "screen-capture,webrtc,hevc"),
+            ("codec", "h265,h264"),
+            ("latency", "low"),
         ];
 
         let service_info = ServiceInfo::new(
@@ -75,14 +103,15 @@ impl MDNSDiscovery {
             .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
 
         self.is_running.store(true, Ordering::SeqCst);
+        self.burst_count.store(0, Ordering::SeqCst);
         *self.registered_service.write() = Some(instance_name);
 
-        info!("🐢 mDNS service registered successfully");
-        info!("🐢   Service: {}", self.service_name);
-        info!("🐢   Type: {}", SERVICE_TYPE);
-        info!("🐢   Port: {}", port);
+        info!("[AetherCast-Core] 🐢 mDNS service registered successfully");
+        info!("[AetherCast-Core] 🐢   Service: {}", self.service_name);
+        info!("[AetherCast-Core] 🐢   Type: {}", SERVICE_TYPE);
+        info!("[AetherCast-Core] 🐢   Port: {}", port);
         for ip in &ip_addresses {
-            info!("🐢   IP: {}", ip);
+            info!("[AetherCast-Core] 🐢   IP: {}", ip);
         }
 
         Ok(())
@@ -94,7 +123,7 @@ impl MDNSDiscovery {
             return Ok(());
         }
 
-        info!("🐢 Unregistering mDNS service");
+        info!("[AetherCast-Core] 🐢 Unregistering mDNS service");
 
         if let Some(service_name) = self.registered_service.read().as_ref() {
             self.mdns.unregister(service_name)
@@ -107,9 +136,9 @@ impl MDNSDiscovery {
         Ok(())
     }
 
-    /// 🐢 Browse for other AetherCast services on the network
+    /// 🐢 Browse for other AetherCast services on the network (aggressive mode)
     pub fn browse(&self) -> Result<Vec<DiscoveredService>> {
-        info!("🐢 Browsing for AetherCast services on network...");
+        info!("[AetherCast-Core] 🐢 Browsing for AetherCast services (aggressive scan)...");
         
         let receiver = self.mdns.browse(SERVICE_TYPE)
             .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;

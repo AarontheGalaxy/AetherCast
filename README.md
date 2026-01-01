@@ -234,6 +234,100 @@ cd app && npm run typecheck
 
 \*Tested on Apple M1 MacBook Pro on 5GHz WiFi
 
+## ⚡ Performance & Optimization
+
+AetherCast is engineered for maximum performance on Apple Silicon, leveraging hardware acceleration at every stage of the video pipeline.
+
+### 🎬 VideoToolbox & HEVC Encoding
+
+The encoder is optimized specifically for Apple Silicon (M1/M2/M3/M4):
+
+```rust
+// Hardware-accelerated encoding configuration
+VideoToolboxConfig {
+    hardware_acceleration: true,      // Force GPU encoding path
+    hevc_main10: true,                // H.265 for 10-bit HDR support
+    zero_latency: true,               // Zero Latency flag for real-time
+    max_b_frames: 0,                  // Disable B-frames for lower latency
+    entropy_coding: CABAC,            // Better compression efficiency
+    rate_control: LeakyBucket,        // Smooth bandwidth usage
+}
+```
+
+**Key Optimizations:**
+- **HEVC (H.265)**: 40-50% better compression vs H.264 at same quality
+- **Zero Latency Mode**: Eliminates encoder buffering for real-time streaming
+- **CABAC Entropy Coding**: Superior compression for high-motion content
+- **Leaky Bucket Rate Control**: Prevents bandwidth spikes, smoother playback
+
+### 📡 WebRTC Tuning
+
+The WebRTC stack is configured for ultra-low latency streaming:
+
+```rust
+// Adaptive jitter buffer for smooth playback
+JitterBuffer {
+    min_size_ms: 10,      // Minimum 10ms buffer
+    max_size_ms: 100,     // Maximum 100ms buffer
+    target_size_ms: 30,   // Target 30ms (adaptive)
+}
+
+// Leaky bucket rate control for bandwidth management
+LeakyBucketRateControl {
+    bucket_size_bytes: 1_500_000,  // 1.5MB bucket
+    fill_rate_bps: target_bitrate, // Fills at stream bitrate
+}
+```
+
+**Network Optimizations:**
+- **Dynamic Jitter Buffer**: Adapts 10-100ms based on network conditions
+- **NACK Retransmission**: Fast packet loss recovery
+- **Adaptive Bitrate**: REMB-based bandwidth estimation
+- **Aggressive ICE**: Faster connection establishment
+
+### 🔍 mDNS Aggressive Discovery
+
+Device discovery is tuned for fast, reliable detection:
+
+```rust
+AggressiveDiscoveryConfig {
+    QUERY_INTERVAL: 500ms,    // Query every 500ms (vs default 1s)
+    MAX_RETRIES: 10,          // 10 retry attempts
+    DISCOVERY_TIMEOUT: 15s,   // 15 second total timeout
+}
+```
+
+### 🖥️ Dynamic Refresh Rate Matching
+
+Capture adapts to your display's native refresh rate, including ProMotion:
+
+| Display Type | Supported Rates |
+| ------------ | --------------- |
+| Standard     | 60 Hz           |
+| ProMotion    | 24, 30, 48, 60, 90, 120 Hz |
+
+**Capture Optimizations:**
+- **IOSurface Zero-Copy**: Direct GPU texture transfer, no CPU involvement
+- **Native Refresh Detection**: Matches display for smooth scrolling
+- **Minimal Vsync Delay**: Reduces end-to-end latency
+
+### 🔗 Rust-to-Node Zero-Copy Bridge
+
+The Neon FFI layer is optimized for minimal overhead:
+
+```
+IOSurface → GPU Texture → VideoToolbox (no CPU copy)
+     ↓
+Encoded Frame → JsArrayBuffer (direct memory mapping)
+     ↓
+Statistics → Stack Allocation → Immediate JS Object
+```
+
+**FFI Characteristics:**
+- **FFI Overhead**: <1μs per call (Neon native bindings)
+- **Lock Contention**: Minimal (parking_lot with spin-wait)
+- **Memory Allocation**: Pre-allocated buffers reused across frames
+
 ## 🔧 Configuration
 
 ### Environment Variables

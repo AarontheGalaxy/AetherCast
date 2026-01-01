@@ -1,11 +1,13 @@
 //! 🐢 AetherCast Core - High-performance screen capture and WebRTC streaming engine
+//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 This crate provides the core functionality for AetherCast:
 //! 🐢 - Screen capture using Apple's ScreenCaptureKit (60 FPS, 4K support)
-//! 🐢 - Hardware-accelerated H.264 encoding via VideoToolbox
-//! 🐢 - WebRTC streaming with ultra-low latency
-//! 🐢 - mDNS/Bonjour device discovery
+//! 🐢 - Hardware-accelerated H.264/H.265 (HEVC) encoding via VideoToolbox
+//! 🐢 - WebRTC streaming with ultra-low latency and adaptive jitter buffering
+//! 🐢 - mDNS/Bonjour device discovery with aggressive network scanning
 //! 🐢 - Secure PIN-based pairing
+//! 🐢 - Zero-latency mode optimized for Apple Silicon (M1/M2/M3/M4)
 
 pub mod capture;
 pub mod encoder;

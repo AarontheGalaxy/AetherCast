@@ -1,4 +1,5 @@
 //! 🐢 AetherCast Server Binary
+//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Standalone server for running AetherCast without Electron.
 //! 🐢 Useful for headless operation or CLI-based streaming.
@@ -31,8 +32,13 @@ async fn main() -> anyhow::Result<()> {
     ║         Wireless Screen Mirroring for macOS              ║
     ║                     v1.0.0                                ║
     ║                                                           ║
+    ║  Core Engine by AarontheGalaxy                           ║
+    ║  Visit: https://github.com/AarontheGalaxy                ║
+    ║                                                           ║
     ╚═══════════════════════════════════════════════════════════╝
     "#);
+
+    info!("[AetherCast-Core] Starting AetherCast server...");
 
     // 🐢 Parse command line arguments
     let args: Vec<String> = std::env::args().collect();

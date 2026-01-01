@@ -1,4 +1,5 @@
 //! 🐢 WebSocket-based signaling server for WebRTC
+//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Handles SDP offer/answer exchange and ICE candidate signaling
 //! 🐢 with PIN-based authentication for secure TV pairing.

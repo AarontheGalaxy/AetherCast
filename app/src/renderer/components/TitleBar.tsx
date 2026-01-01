@@ -1,11 +1,12 @@
 /**
  * 🐢 AetherCast - Custom Title Bar Component
+ * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Frameless window title bar with app branding and window controls.
  * 🐢 Uses native traffic lights on macOS, custom buttons elsewhere.
  * 🐢
  * 🐢 @module TitleBar
- * 🐢 @author AetherCast Team
+ * 🐢 @author Eren (@AarontheGalaxy)
  */
 
 import { Monitor, Minus, Square, X } from 'lucide-react';

@@ -1,11 +1,12 @@
 /**
  * 🐢 AetherCast - Settings Panel Component
+ * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Expandable settings panel for configuring quality presets,
  * 🐢 bitrate, and display selection for multi-monitor setups.
  * 🐢
  * 🐢 @module SettingsPanel
- * 🐢 @author AetherCast Team
+ * 🐢 @author Eren (@AarontheGalaxy)
  */
 
 import { useState } from 'react';

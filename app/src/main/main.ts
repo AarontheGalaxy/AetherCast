@@ -1,16 +1,35 @@
 /**
  * 🐢 AetherCast - Main Process Entry Point
+ * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 This is the Electron main process that orchestrates the entire application.
  * 🐢 It manages window creation, IPC communication with renderer, system tray,
  * 🐢 and bridges to the native Rust core for screen capture operations.
  * 🐢
  * 🐢 @module main
- * 🐢 @author AetherCast Team
+ * 🐢 @author Eren (@AarontheGalaxy)
  */
 
 import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage } from 'electron';
 import * as path from 'path';
+
+// 🐢 AetherCast ASCII Banner - prints on startup
+const AETHERCAST_BANNER = `
+╔═══════════════════════════════════════════════════════════╗
+║     █████╗ ███████╗████████╗██╗  ██╗███████╗██████╗      ║
+║    ██╔══██╗██╔════╝╚══██╔══╝██║  ██║██╔════╝██╔══██╗     ║
+║    ███████║█████╗     ██║   ███████║█████╗  ██████╔╝     ║
+║    ██╔══██║██╔══╝     ██║   ██╔══██║██╔══╝  ██╔══██╗     ║
+║    ██║  ██║███████╗   ██║   ██║  ██║███████╗██║  ██║     ║
+║    ╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝     ║
+║                     CAST 🐢                               ║
+║  Core Engine by AarontheGalaxy                           ║
+║  Visit: https://github.com/AarontheGalaxy                ║
+╚═══════════════════════════════════════════════════════════╝
+`;
+
+console.log(AETHERCAST_BANNER);
+console.log('[AetherCast-Core] Electron main process starting...');
 
 // 🐢 Reference to main window and tray
 let mainWindow: BrowserWindow | null = null;
@@ -41,19 +60,19 @@ const aethercast = {
     this.config = { ...this.config, ...config };
     this.isInitialized = true;
     this.pin = String(Math.floor(1000 + Math.random() * 9000));
-    console.log('[AetherCast] Initialized with config:', this.config);
+    console.log('[AetherCast-Core] Initialized with config:', this.config);
     return true;
   },
 
   async startStreaming() {
-    console.log('[AetherCast] Starting streaming...');
+    console.log('[AetherCast-Core] Starting streaming...');
     this.streaming = true;
     this.stats.isStreaming = true;
     return true;
   },
 
   async stopStreaming() {
-    console.log('[AetherCast] Stopping streaming...');
+    console.log('[AetherCast-Core] Stopping streaming...');
     this.streaming = false;
     this.stats.isStreaming = false;
     return true;

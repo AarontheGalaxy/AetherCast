@@ -1,11 +1,12 @@
 /**
  * 🐢 AetherCast - Connection Info Component
+ * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Displays network connection information including local IP
  * 🐢 and the receiver URL for TV connection.
  * 🐢
  * 🐢 @module ConnectionInfo
- * 🐢 @author AetherCast Team
+ * 🐢 @author Eren (@AarontheGalaxy)
  */
 
 import { Wifi, Copy, Check } from 'lucide-react';
