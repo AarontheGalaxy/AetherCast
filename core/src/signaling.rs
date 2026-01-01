@@ -129,7 +129,7 @@ impl SignalingServer {
         let clients = self.clients.clone();
         let pairing = self.pairing.clone();
         let broadcast_tx = self.broadcast_tx.clone();
-        let is_running = self.is_running.clone();
+        let _is_running = self.is_running.clone();
         let port = self.port;
 
         tokio::spawn(async move {
@@ -332,7 +332,7 @@ async fn handle_message(
             Ok(None)
         }
 
-        SignalingMessage::Offer { sdp } => {
+        SignalingMessage::Offer { sdp: _ } => {
             if !*is_authenticated {
                 return Err(AetherError::PairingError("🐢 Not authenticated - please enter PIN first".to_string()));
             }
@@ -349,7 +349,7 @@ async fn handle_message(
             Ok(None)
         }
 
-        SignalingMessage::Answer { sdp } => {
+        SignalingMessage::Answer { sdp: _ } => {
             if !*is_authenticated {
                 return Err(AetherError::PairingError("🐢 Not authenticated".to_string()));
             }

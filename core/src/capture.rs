@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU32, Ordering};
 use std::sync::Arc;
 use parking_lot::RwLock;
 use crossbeam_channel::{Sender, Receiver, bounded};
-use tracing::{info, debug, warn, error};
+use tracing::{info, debug, warn};
 
 // 🐢 ═══════════════════════════════════════════════════════════════════════════════
 // 🐢 SCREENCAPTUREKIT OPTIMIZATION CONSTANTS
@@ -283,9 +283,9 @@ impl ScreenCapture {
                 if idx + 3 < data.len() {
                     // Create animated gradient based on frame number
                     let offset = (frame_number % 256) as u8;
-                    data[idx] = ((x as u8).wrapping_add(offset)); // B
-                    data[idx + 1] = ((y as u8).wrapping_add(offset)); // G
-                    data[idx + 2] = (((x + y) as u8).wrapping_add(offset)); // R
+                    data[idx] = (x as u8).wrapping_add(offset); // B
+                    data[idx + 1] = (y as u8).wrapping_add(offset); // G
+                    data[idx + 2] = ((x + y) as u8).wrapping_add(offset); // R
                     data[idx + 3] = 255; // A
                 }
             }
@@ -301,6 +301,7 @@ impl ScreenCapture {
                 .as_nanos() as u64,
             frame_number,
             bytes_per_row,
+            display_refresh_rate: 60,
         }
     }
 

@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::collections::VecDeque;
 use parking_lot::RwLock;
 use crossbeam_channel::Receiver;
-use tracing::{info, debug, warn, error};
+use tracing::{info, debug, warn};
 use serde::{Serialize, Deserialize};
 
 // 🐢 ═══════════════════════════════════════════════════════════════════════════════
@@ -392,6 +392,8 @@ a=fmtp:96 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
             latency_ms: 0.0,
             packets_sent: 0,
             packets_lost: 0,
+            jitter_buffer_ms: JITTER_BUFFER_TARGET_MS,
+            packet_loss_percent: 0.0,
         });
 
         Ok(answer)

@@ -11,7 +11,7 @@ use crate::error::{AetherError, Result};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use parking_lot::RwLock;
-use tracing::{info, debug, warn, error};
+use tracing::{info, debug, warn};
 use mdns_sd::{ServiceDaemon, ServiceInfo};
 
 // 🐢 ═══════════════════════════════════════════════════════════════════════════════

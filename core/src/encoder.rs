@@ -357,7 +357,7 @@ impl VideoEncoder {
     fn encode_frame_hevc(
         frame: &CapturedFrame,
         config: &StreamConfig,
-        vtb_config: &VideoToolboxConfig,
+        _vtb_config: &VideoToolboxConfig,
         frame_number: u64,
         keyframe_interval: u32,
     ) -> Result<EncodedFrame> {

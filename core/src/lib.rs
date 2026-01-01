@@ -30,7 +30,7 @@ pub use config::StreamConfig;
 
 use std::sync::Arc;
 use parking_lot::RwLock;
-use tracing::{info, error};
+use tracing::info;
 
 /// 🐢 AetherCast main engine that coordinates all components
 /// 🐢 This is the central orchestrator for screen capture, encoding, and streaming
