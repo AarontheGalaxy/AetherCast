@@ -53,13 +53,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: app/package-lock.json
 
       # 🐢 Install Node.js dependencies
       - name: 📥 Install Node dependencies
         working-directory: ./app
-        run: npm ci || npm install
+        run: npm install
 
       # 🐢 TypeScript type checking (ZERO ERRORS POLICY)
       - name: 🔍 TypeScript Type Check
@@ -127,7 +125,7 @@ jobs:
 
       - name: 📥 Install Dependencies
         working-directory: ./app
-        run: npm ci || npm install
+        run: npm install
 
       - name: 🦀 Build Rust Core
         working-directory: ./core
