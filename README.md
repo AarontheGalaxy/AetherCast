@@ -2,18 +2,17 @@
 
 <div align="center">
 
+```text
+    ___         __  __              ______           __ 
+   /   | ___   / /_/ /_  ___  _____/ ____/___ ______/ /_
+  / /| |/ _ \ / __/ __ \/ _ \/ ___/ /   / __ `/ ___/ __/
+ / ___ /  __// /_/ / / /  __/ /  / /___/ /_/ (__  ) /_  
+/_/  |_\___/ \__/_/ /_/\___/_/   \____/\__,_/____/\__/  
+                                                        
+     🐢  Wireless Screen Mirroring  •  macOS → Smart TV  🐢
 ```
-    ___    ________________  ______________  _________   ___________
-   /   |  / ____/_  __/ / / / ____/ __ \/ / / / ___/ /  /  ___/ ___/
-  / /| | / __/   / / / /_/ / __/ / /_/ / / / /\__ \/ /  \__ \\__ \
- / ___ |/ /___  / / / __  / /___/ _, _/ /_/ /___/ / /  ___/ /__/ /
-/_/  |_/_____/ /_/ /_/ /_/_____/_/ |_|\____//____/_/  /____/____/
 
-        🐢  Wireless Screen Mirroring  •  macOS → Smart TV  🐢
-              Developed by @AarontheGalaxy
-```
-
-### Wireless Screen Mirroring from macOS to Smart TVs
+**Developed by [@AarontheGalaxy](https://github.com/AarontheGalaxy)**
 
 [![Build Status](https://github.com/AarontheGalaxy/AetherCast/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/AarontheGalaxy/AetherCast/actions/workflows/build-and-test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
