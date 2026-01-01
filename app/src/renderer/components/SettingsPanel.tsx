@@ -10,9 +10,9 @@
  * 🐢 @author Eren (@AarontheGalaxy)
  */
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, Monitor, ChevronDown } from 'lucide-react';
+import { Settings, Monitor, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
 import { GitHubStarButton } from './AboutPanel';
 
@@ -38,6 +38,7 @@ const BITRATE_OPTIONS = [
 export function SettingsPanel() {
   const { config, displays, selectedDisplayId, updateConfig, setSelectedDisplay, isStreaming } = useAetherCastStore();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(false); // 🐢 Audio streaming (BETA)
 
   // 🐢 Handle quality preset change
   const handlePresetChange = async (preset: string) => {
@@ -147,6 +148,45 @@ export function SettingsPanel() {
               Settings cannot be changed while streaming
             </p>
           )}
+          
+          {/* 🐢 Divider */}
+          <div className="border-t border-dark-700 pt-4" />
+          
+          {/* 🐢 Audio Streaming Toggle (BETA) */}
+          <div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {audioEnabled ? (
+                  <Volume2 className="w-4 h-4 text-accent-500" />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-dark-400" />
+                )}
+                <div>
+                  <span className="text-sm text-dark-200">System Audio</span>
+                  <span className="ml-2 text-[10px] px-1.5 py-0.5 bg-accent-500/20 text-accent-400 rounded uppercase">
+                    Beta
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => setAudioEnabled(!audioEnabled)}
+                className={`
+                  relative w-11 h-6 rounded-full transition-colors
+                  ${audioEnabled ? 'bg-accent-500' : 'bg-dark-600'}
+                `}
+              >
+                <span
+                  className={`
+                    absolute top-1 w-4 h-4 bg-white rounded-full transition-transform shadow
+                    ${audioEnabled ? 'left-6' : 'left-1'}
+                  `}
+                />
+              </button>
+            </div>
+            <p className="text-[10px] text-dark-500 mt-1 ml-6">
+              Stream system audio with video (experimental)
+            </p>
+          </div>
           
           {/* 🐢 Divider */}
           <div className="border-t border-dark-700 pt-4" />

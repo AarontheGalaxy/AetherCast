@@ -59,6 +59,7 @@ AetherCast is **free and open-source** under the MIT License. You are welcome to
 - ✅ Learn from the codebase
 
 **Attribution is appreciated** (though not legally required):
+
 ```
 🐢 Developed by Eren (@AarontheGalaxy)
 🔗 https://github.com/AarontheGalaxy/AetherCast
@@ -101,6 +102,28 @@ This will:
 2. Navigate to `http://<your-mac-ip>:8081`
 3. Enter the 4-digit PIN shown in the AetherCast app
 4. Enjoy your mirrored screen!
+
+### 📱 Pairing with QR Code (NEW!)
+
+AetherCast now supports **instant QR code pairing** for a seamless connection experience:
+
+1. Look for the **Quick Connect** QR code in the AetherCast app
+2. Scan the QR code with your phone or tablet
+3. The PIN is automatically filled in and connection starts immediately!
+
+**How it works:**
+- The QR code encodes your Mac's IP address and pairing PIN
+- Format: `aethercast://IP:PORT?pin=XXXX`
+- The receiver automatically detects the PIN from the URL and connects
+
+**Manual URL entry:**
+You can also navigate directly with the PIN in the URL:
+```
+http://<your-mac-ip>:8081?pin=1234
+```
+
+**Keyboard Shortcuts:**
+- `⌘⇧P` (Cmd+Shift+P) — Toggle performance overlay (FPS, bitrate, latency graphs)
 
 ## 📦 How to Install
 
@@ -631,6 +654,26 @@ flowchart TB
 ## 📝 Changelog
 
 All notable changes to this project will be documented in this section.
+
+### [1.1.0] - 2026-01-02
+
+#### Added
+
+- **QR Code Pairing System**: Instant connection by scanning QR code with IP+PIN encoded
+- **Multi-Monitor Selection**: Choose which display to cast when multiple monitors connected
+- **Performance Overlay Toggle**: Press `⌘⇧P` to show/hide real-time stats graphs
+- **Audio Streaming (Beta)**: UI foundation for system audio streaming (Settings → System Audio toggle)
+- New `QRCodeDisplay` component with pure-TypeScript QR generation
+- New `DisplaySelector` component for multi-monitor support
+- New `usePerformanceOverlay` hook for keyboard shortcut handling
+- ASCII branding in console logs during pairing process
+- Auto-connect from QR code URL parameters
+
+#### Enhanced
+
+- TV Receiver now parses `?pin=XXXX` URL parameter for auto-fill
+- Added turtle footer branding to TV receiver
+- Improved Settings panel with audio toggle (beta feature)
 
 ### [1.0.1] - 2026-01-02
 

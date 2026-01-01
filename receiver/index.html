@@ -325,6 +325,76 @@
       font-size: 0.75rem;
       color: var(--dark-500);
     }
+
+    /* 🐢 QR Code Quick Connect Styles */
+    .qr-section {
+      margin-bottom: 1rem;
+    }
+
+    .qr-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(34, 197, 94, 0.2));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--accent-500);
+    }
+
+    .qr-icon {
+      font-size: 1.25rem;
+    }
+
+    .qr-dismiss {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--dark-500);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.25rem;
+    }
+
+    .qr-dismiss:hover {
+      color: var(--dark-300);
+    }
+
+    /* 🐢 Connection mode tabs */
+    .connection-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .connection-tab {
+      flex: 1;
+      padding: 0.75rem;
+      background: var(--dark-700);
+      border: 1px solid var(--dark-600);
+      border-radius: 8px;
+      color: var(--dark-400);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .connection-tab:hover {
+      background: var(--dark-600);
+      color: var(--dark-300);
+    }
+
+    .connection-tab.active {
+      background: var(--accent-600);
+      border-color: var(--accent-500);
+      color: white;
+    }
+
+    .turtle-footer {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: var(--dark-600);
+    }
   </style>
 </head>
 <body>
@@ -336,7 +406,16 @@
       </svg>
     </div>
     <h1>AetherCast</h1>
-    <p class="subtitle">Wireless Screen Mirroring</p>
+    <p class="subtitle">🐢 Wireless Screen Mirroring by @AarontheGalaxy</p>
+
+    <!-- 🐢 QR Quick Connect Section -->
+    <div class="qr-section" id="qrSection" style="display: none;">
+      <div class="qr-banner">
+        <span class="qr-icon">📷</span>
+        <span>Scanned from QR Code</span>
+        <button class="qr-dismiss" onclick="dismissQrBanner()">✕</button>
+      </div>
+    </div>
 
     <div class="pin-section">
       <label class="pin-label">Enter the PIN shown on your Mac</label>
@@ -353,6 +432,8 @@
     <button id="connectBtn" class="connect-btn">Connect</button>
     
     <p class="fullscreen-tip">Press F11 for fullscreen viewing</p>
+    
+    <p class="turtle-footer">🐢 Developed by Eren (@AarontheGalaxy)</p>
   </div>
 
   <!-- Video Container -->
@@ -381,6 +462,63 @@
   <div class="identify-flash" id="identifyFlash"></div>
 
   <script>
+    // 🐢 AetherCast TV Receiver
+    // 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+    
+    // 🐢 QR Code URL Parser - Handle aethercast:// protocol
+    function parseQRUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const pin = urlParams.get('pin');
+      
+      // 🐢 Check for hash-based PIN (e.g., #pin=1234)
+      const hashParams = new URLSearchParams(window.location.hash.slice(1));
+      const hashPin = hashParams.get('pin');
+      
+      const detectedPin = pin || hashPin;
+      
+      if (detectedPin && detectedPin.length === 4) {
+        console.log('[AetherCast] 🐢 PIN detected from QR code:', detectedPin);
+        
+        // 🐢 Auto-fill PIN inputs
+        const pinInputs = document.querySelectorAll('.pin-input');
+        detectedPin.split('').forEach((digit, i) => {
+          if (pinInputs[i]) {
+            pinInputs[i].value = digit;
+          }
+        });
+        
+        // 🐢 Show QR banner
+        const qrSection = document.getElementById('qrSection');
+        if (qrSection) {
+          qrSection.style.display = 'block';
+        }
+        
+        // 🐢 Auto-connect after short delay
+        setTimeout(() => {
+          const connectBtn = document.getElementById('connectBtn');
+          if (connectBtn) {
+            connectBtn.click();
+          }
+        }, 500);
+        
+        return true;
+      }
+      return false;
+    }
+    
+    // 🐢 Dismiss QR banner
+    function dismissQrBanner() {
+      const qrSection = document.getElementById('qrSection');
+      if (qrSection) {
+        qrSection.style.display = 'none';
+      }
+    }
+    
+    // 🐢 Parse QR URL on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      parseQRUrl();
+    });
+
     // AetherCast TV Receiver
     class AetherCastReceiver {
       constructor() {
@@ -407,6 +545,15 @@
         this.setupPinInputs();
         this.setupEventListeners();
         this.detectServerUrl();
+        
+        // 🐢 ASCII branding in console
+        console.log(`
+        ╔═══════════════════════════════════════════════════════╗
+        ║  🐢 AetherCast TV Receiver                            ║
+        ║  🐢 Developed by Eren (@AarontheGalaxy)               ║
+        ║  🐢 https://github.com/AarontheGalaxy/AetherCast      ║
+        ╚═══════════════════════════════════════════════════════╝
+        `);
       }
 
       detectServerUrl() {
@@ -415,7 +562,7 @@
         const host = window.location.hostname;
         const port = parseInt(window.location.port) - 1 || 8080;
         this.wsUrl = `${protocol}//${host}:${port}/ws`;
-        console.log('WebSocket URL:', this.wsUrl);
+        console.log('[AetherCast] 🐢 WebSocket URL:', this.wsUrl);
       }
 
       setupPinInputs() {

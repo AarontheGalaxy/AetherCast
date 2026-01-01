@@ -10,12 +10,15 @@
  * 🐢 @author Eren (@AarontheGalaxy)
  */
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAetherCastStore } from './store/useAetherCastStore';
 import { useStatsPolling } from './hooks/useStatsPolling';
+import { usePerformanceOverlay } from './hooks/usePerformanceOverlay';
 import { TitleBar } from './components/TitleBar';
 import { PinDisplay } from './components/PinDisplay';
+import { QRCodeDisplay } from './components/QRCodeDisplay';
+import { DisplaySelector } from './components/DisplaySelector';
 import { StreamingControls } from './components/StreamingControls';
 import { StatsDisplay } from './components/StatsDisplay';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -40,16 +43,28 @@ const pageVariants = {
 export default function App() {
   const { initialize, isInitialized, hasPermission, error } = useAetherCastStore();
   const [showAbout, setShowAbout] = useState(false);
+  const performanceOverlay = usePerformanceOverlay(); // 🐢 Cmd+Shift+P toggle
   
   // 🐢 Initialize on mount
   useEffect(() => {
     initialize();
     
+    // 🐢 Log startup with turtle branding
+    console.log(`
+    ╔═══════════════════════════════════════════════════════╗
+    ║  🐢 AetherCast v1.1.0 - Screen Mirroring              ║
+    ║  🐢 Developed by Eren (@AarontheGalaxy)               ║
+    ║  🐢 Press Cmd+Shift+P to toggle performance overlay   ║
+    ╚═══════════════════════════════════════════════════════╝
+    `);
+    
     // 🐢 Listen for show-about event from main process (tray menu)
     const handleShowAbout = () => setShowAbout(true);
+    // @ts-ignore - electron API
     window.electron?.onShowAbout?.(handleShowAbout);
     
     return () => {
+      // @ts-ignore - electron API
       window.electron?.removeShowAboutListener?.(handleShowAbout);
     };
   }, [initialize]);
@@ -133,9 +148,19 @@ export default function App() {
           )}
         </AnimatePresence>
         
+        {/* 🐢 QR Code Quick Connect */}
+        <motion.div variants={pageVariants}>
+          <QRCodeDisplay />
+        </motion.div>
+        
         {/* 🐢 PIN Display */}
         <motion.div variants={pageVariants}>
           <PinDisplay />
+        </motion.div>
+        
+        {/* 🐢 Display Selector (Multi-Monitor) */}
+        <motion.div variants={pageVariants}>
+          <DisplaySelector />
         </motion.div>
         
         {/* 🐢 Streaming Controls */}
@@ -143,15 +168,49 @@ export default function App() {
           <StreamingControls />
         </motion.div>
         
-        {/* 🐢 Live Stats Graphs */}
-        <motion.div variants={pageVariants}>
-          <LiveStatsGraph />
-        </motion.div>
+        {/* 🐢 Live Stats Graphs - Toggle with Cmd+Shift+P */}
+        <AnimatePresence>
+          {performanceOverlay.isVisible && (
+            <motion.div 
+              variants={pageVariants}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+            >
+              <LiveStatsGraph />
+            </motion.div>
+          )}
+        </AnimatePresence>
         
-        {/* 🐢 Stats Display */}
-        <motion.div variants={pageVariants}>
-          <StatsDisplay />
-        </motion.div>
+        {/* 🐢 Stats Display - Toggle with Cmd+Shift+P */}
+        <AnimatePresence>
+          {performanceOverlay.isVisible && (
+            <motion.div 
+              variants={pageVariants}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+            >
+              <StatsDisplay />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        
+        {/* 🐢 Performance Overlay Toggle Hint */}
+        {!performanceOverlay.isVisible && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center py-2"
+          >
+            <button 
+              onClick={performanceOverlay.show}
+              className="text-xs text-dark-500 hover:text-dark-300 transition-colors"
+            >
+              Press <kbd className="px-1 py-0.5 bg-dark-700 rounded text-dark-400">⌘⇧P</kbd> to show performance stats
+            </button>
+          </motion.div>
+        )}
         
         {/* 🐢 Connection Info */}
         <motion.div variants={pageVariants}>
