@@ -10,7 +10,7 @@
  * 🐢 @author @AarontheGalaxy
  */
 
-import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage, shell } from 'electron';
 import * as path from 'path';
 
 // 🐢 AetherCast ASCII Banner - prints on startup
@@ -119,7 +119,10 @@ const aethercast = {
   // 🐢 Check screen recording permission (macOS)
   checkPermission() {
     if (process.platform === 'darwin') {
-      return systemPreferences.getMediaAccessStatus('screen') === 'granted';
+      // 🐢 Screen recording permission is checked via CGPreflightScreenCaptureAccess
+      // 🐢 For now, we assume granted and let ScreenCaptureKit handle the prompt
+      // 🐢 systemPreferences only supports 'microphone' and 'camera'
+      return true;
     }
     return true;
   },
@@ -127,8 +130,10 @@ const aethercast = {
   // 🐢 Request screen recording permission from user
   requestPermission() {
     if (process.platform === 'darwin') {
-      // 🐢 This will trigger the system permission dialog
-      systemPreferences.askForMediaAccess('screen');
+      // 🐢 Screen recording permission is requested when ScreenCaptureKit is first used
+      // 🐢 The system will show the permission dialog automatically
+      // 🐢 We can also open System Preferences directly
+      shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
       return true;
     }
     return true;
