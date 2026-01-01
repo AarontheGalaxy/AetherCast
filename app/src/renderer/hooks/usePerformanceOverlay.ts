@@ -1,12 +1,12 @@
 /**
  * AetherCast - Performance Overlay Hook
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  *
  * Custom hook to manage the performance overlay visibility.
  * Responds to Cmd+Shift+P keyboard shortcut (macOS).
  *
  * @module usePerformanceOverlay
- * @author Eren (@AarontheGalaxy)
+ * @author @AarontheGalaxy
  */
 
 import { useState, useEffect, useCallback } from 'react';

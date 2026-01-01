@@ -1,12 +1,12 @@
 /**
  * 🐢 AetherCast - Permission Banner Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Displays a warning banner when screen recording permission
  * 🐢 is not granted on macOS. Prompts user to grant access.
  * 🐢
  * 🐢 @module PermissionBanner
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import { ShieldAlert } from 'lucide-react';

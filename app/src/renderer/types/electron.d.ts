@@ -1,12 +1,12 @@
 /**
  * 🐢 AetherCast - Electron Type Declarations
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 TypeScript type definitions for the IPC bridge between
  * 🐢 the Electron main process and React renderer.
  * 🐢
  * 🐢 @module electron.d.ts
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 // 🐢 Type declarations for the Electron preload API

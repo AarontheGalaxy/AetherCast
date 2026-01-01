@@ -1,12 +1,12 @@
 /**
  * 🐢 AetherCast - Global State Management
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Zustand store that manages the entire application state.
  * 🐢 Handles streaming state, configuration, stats, and IPC communication.
  * 🐢
  * 🐢 @module useAetherCastStore
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import { create } from 'zustand';

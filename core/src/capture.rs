@@ -1,5 +1,5 @@
 //! 🐢 Screen capture module using Apple's ScreenCaptureKit
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Provides high-performance screen capture at up to 120 FPS and 4K resolution
 //! 🐢 using macOS ScreenCaptureKit framework (requires macOS 12.3+)

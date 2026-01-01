@@ -1,5 +1,5 @@
 //! 🐢 Video encoder module using Apple VideoToolbox
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Provides hardware-accelerated H.264/H.265 (HEVC) encoding using Apple's VideoToolbox
 //! 🐢 framework for GPU-accelerated video compression with zero-latency mode

@@ -1,5 +1,5 @@
 //! 🐢 AetherCast Server Binary
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Standalone server for running AetherCast without Electron.
 //! 🐢 Useful for headless operation or CLI-based streaming.

@@ -1,13 +1,13 @@
 /**
  * 🐢 AetherCast - Radar Discovery Animation Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Beautiful radar-style animation for device discovery.
  * 🐢 Shows scanning effect while searching for Smart TVs.
  * 🐢 Apple-inspired design with smooth Framer Motion animations.
  */
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tv, Wifi, Check } from 'lucide-react';
 
@@ -75,15 +75,18 @@ function RadarSweep() {
 /**
  * 🐢 DeviceBlip - Individual device on the radar
  */
+interface DeviceBlipProps {
+  key?: string | number | null;
+  device: DiscoveredDevice;
+  isConnected: boolean;
+  onClick: () => void;
+}
+
 function DeviceBlip({
   device,
   isConnected,
   onClick,
-}: {
-  device: DiscoveredDevice;
-  isConnected: boolean;
-  onClick: () => void;
-}) {
+}: DeviceBlipProps) {
   // 🐢 Calculate position from angle and distance
   const radius = 45; // 🐢 percentage from center
   const x = 50 + Math.cos((device.angle * Math.PI) / 180) * radius * device.distance;

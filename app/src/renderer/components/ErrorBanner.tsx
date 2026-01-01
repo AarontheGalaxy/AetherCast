@@ -1,14 +1,15 @@
 /**
  * 🐢 AetherCast - Error Banner Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Displays error messages with a dismissible banner.
  * 🐢 Shows detailed error information with English error messages.
  * 🐢
  * 🐢 @module ErrorBanner
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
+import React from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
 

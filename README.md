@@ -10,7 +10,7 @@
 /_/  |_/_____/ /_/ /_/ /_/_____/_/ |_|\____//____/_/  /____/____/
 
         🐢  Wireless Screen Mirroring  •  macOS → Smart TV  🐢
-              Developed by Eren (@AarontheGalaxy)
+              Developed by @AarontheGalaxy
 ```
 
 ### Wireless Screen Mirroring from macOS to Smart TVs
@@ -49,7 +49,7 @@
 
 ## 🐢 Attribution & Usage
 
-> **This project is developed and maintained by Eren ([@AarontheGalaxy](https://github.com/AarontheGalaxy))**
+> **This project is developed and maintained by [@AarontheGalaxy](https://github.com/AarontheGalaxy)**
 
 AetherCast is **free and open-source** under the MIT License. You are welcome to:
 
@@ -61,7 +61,7 @@ AetherCast is **free and open-source** under the MIT License. You are welcome to
 **Attribution is appreciated** (though not legally required):
 
 ```
-🐢 Developed by Eren (@AarontheGalaxy)
+🐢 Developed by @AarontheGalaxy
 🔗 https://github.com/AarontheGalaxy/AetherCast
 ```
 
@@ -112,17 +112,20 @@ AetherCast now supports **instant QR code pairing** for a seamless connection ex
 3. The PIN is automatically filled in and connection starts immediately!
 
 **How it works:**
+
 - The QR code encodes your Mac's IP address and pairing PIN
 - Format: `aethercast://IP:PORT?pin=XXXX`
 - The receiver automatically detects the PIN from the URL and connects
 
 **Manual URL entry:**
 You can also navigate directly with the PIN in the URL:
+
 ```
 http://<your-mac-ip>:8081?pin=1234
 ```
 
 **Keyboard Shortcuts:**
+
 - `⌘⇧P` (Cmd+Shift+P) — Toggle performance overlay (FPS, bitrate, latency graphs)
 
 ## 📦 How to Install
@@ -655,6 +658,25 @@ flowchart TB
 
 All notable changes to this project will be documented in this section.
 
+### [1.1.1] - 2026-01-02
+
+#### Changed
+
+- **Total Branding Refactor**: Replaced all "Eren" references with @AarontheGalaxy
+- Updated all file headers to: `// 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)`
+- Updated LICENSE copyright to @AarontheGalaxy
+- Updated package.json author and copyright fields
+- Updated AboutPanel author attribution
+- Updated README.md ASCII banner and maintainer sections
+
+#### Fixed
+
+- Added missing React imports to all TSX components
+- Fixed implicit `any` type errors in onChange handlers
+- Added StrictMode and CSS module type declarations
+- Added Vite, Electron, and Node.js type stubs for development
+- Resolved all renderer component lint errors (zero-lint policy)
+
 ### [1.1.0] - 2026-01-02
 
 #### Added
@@ -731,7 +753,7 @@ All notable changes to this project will be documented in this section.
 
 <div align="center">
 
-**Eren (@AarontheGalaxy)**
+**@AarontheGalaxy**
 
 [![GitHub](https://img.shields.io/badge/GitHub-@AarontheGalaxy-181717?logo=github)](https://github.com/AarontheGalaxy)
 

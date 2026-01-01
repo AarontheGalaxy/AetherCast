@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # AetherCast Setup Script
-# 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+# 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 #
 # This script installs all dependencies and sets up the development environment
 # for the AetherCast screen mirroring application.

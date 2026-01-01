@@ -1,6 +1,6 @@
 /**
  * AetherCast - Vite Configuration
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  *
  * Build configuration for the React renderer process.
  * Uses Vite for fast HMR during development.

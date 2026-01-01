@@ -1,6 +1,6 @@
 /**
  * AetherCast - QR Code Display Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  *
  * Displays a QR code encoding the Mac's IP address and pairing PIN.
  * Users can scan this with their TV/phone camera for instant pairing.
@@ -8,7 +8,7 @@
  * Uses a pure-TypeScript QR code generation algorithm (no external deps).
  *
  * @module QRCodeDisplay
- * @author Eren (@AarontheGalaxy)
+ * @author @AarontheGalaxy
  */
 
 import React, { useMemo } from 'react';

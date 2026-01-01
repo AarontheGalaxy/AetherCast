@@ -1,13 +1,13 @@
 /**
  * 🐢 AetherCast - Preload Script
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 This preload script runs in the renderer context with Node.js access.
  * 🐢 It creates a secure bridge between the renderer process and main process,
  * 🐢 exposing only the necessary APIs through contextBridge.
  * 🐢
  * 🐢 @module preload
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import { contextBridge, ipcRenderer } from 'electron';

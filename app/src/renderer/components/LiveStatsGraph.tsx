@@ -1,13 +1,13 @@
 /**
  * 🐢 AetherCast - Live Statistics Graph Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Real-time visualization of bitrate and latency metrics.
  * 🐢 Uses Canvas API for smooth 60fps rendering of performance data.
  * 🐢 Apple-like design with subtle gradients and animations.
  */
 
-import { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useCallback, ComponentType, CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Activity, Gauge, Clock } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
@@ -41,7 +41,7 @@ function MiniGraph({
   label: string;
   value: number;
   unit: string;
-  icon: React.ElementType;
+  icon: ComponentType<{ className?: string; style?: CSSProperties }>;
   maxValue: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

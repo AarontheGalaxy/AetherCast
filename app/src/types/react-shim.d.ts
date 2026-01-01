@@ -1,6 +1,6 @@
 /**
  * 🐢 AetherCast - React Type Shim
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 This file provides complete type declarations for React and related packages.
  * 🐢 It enables TypeScript compilation without requiring node_modules to be installed.

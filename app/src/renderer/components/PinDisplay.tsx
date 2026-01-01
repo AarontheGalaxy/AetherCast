@@ -1,12 +1,12 @@
 /**
  * 🐢 AetherCast - PIN Display Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Displays the 4-digit pairing PIN with copy and regenerate functionality.
  * 🐢 Users enter this PIN on their TV to establish a secure connection.
  * 🐢
  * 🐢 @module PinDisplay
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import { RefreshCw, Copy, Check } from 'lucide-react';

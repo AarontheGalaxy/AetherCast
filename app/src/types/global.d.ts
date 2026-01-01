@@ -1,6 +1,6 @@
 /**
  * 🐢 AetherCast - Global Type Declarations
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 This file provides type declarations for the project.
  * 🐢 These serve as stubs when node_modules isn't installed,
@@ -28,6 +28,7 @@ declare module 'react' {
   
   export type ReactNode = string | number | boolean | null | undefined | JSX.Element | ReactNode[];
   export type ElementType = string | FC<unknown>;
+  export const StrictMode: FC<{ children?: ReactNode }>;
   
   const React: {
     useState: typeof useState;
@@ -37,6 +38,7 @@ declare module 'react' {
     useMemo: typeof useMemo;
     useContext: typeof useContext;
     createContext: typeof createContext;
+    StrictMode: typeof StrictMode;
   };
   
   export default React;
@@ -251,8 +253,40 @@ declare namespace JSX {
   }
 }
 
+// 🐢 Vite module declarations
+declare module 'vite' {
+  export interface UserConfig {
+    plugins?: unknown[];
+    resolve?: { alias?: Record<string, string> };
+    base?: string;
+    build?: object;
+    server?: object;
+    [key: string]: unknown;
+  }
+  export function defineConfig(config: UserConfig): UserConfig;
+}
+
+declare module '@vitejs/plugin-react' {
+  const plugin: () => unknown;
+  export default plugin;
+}
+
+// 🐢 Electron namespace for type references
+declare namespace Electron {
+  interface NativeImage {
+    setTemplateImage(option: boolean): void;
+    isEmpty(): boolean;
+  }
+}
+
 // 🐢 Electron module declarations
 declare module 'electron' {
+  export interface ContextBridge {
+    exposeInMainWorld(apiKey: string, api: object): void;
+  }
+  
+  export const contextBridge: ContextBridge;
+  
   export interface BrowserWindow {
     loadURL(url: string): Promise<void>;
     loadFile(filePath: string): Promise<void>;
@@ -366,6 +400,7 @@ declare namespace NodeJS {
 }
 
 declare const process: NodeJS.Process;
+declare function require(moduleName: string): unknown;
 
 declare module 'path' {
   export function join(...paths: string[]): string;
@@ -388,4 +423,10 @@ declare module 'os' {
     mac: string;
     internal: boolean;
   }
+}
+
+// 🐢 CSS Module declarations
+declare module '*.css' {
+  const content: { [className: string]: string };
+  export default content;
 }

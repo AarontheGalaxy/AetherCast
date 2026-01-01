@@ -1,18 +1,19 @@
 /**
  * 🐢 AetherCast - About Panel Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Displays application information, credits, and GitHub links.
  * 🐢 Features animated reveal and Apple-style design.
  */
 
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Github, Star, Heart, ExternalLink, Turtle } from 'lucide-react';
 
 // 🐢 App version info
 const APP_INFO = {
-  version: '1.0.0',
-  author: 'Eren',
+  version: '1.1.1',
+  author: '@AarontheGalaxy',
   github: 'AarontheGalaxy',
   githubUrl: 'https://github.com/AarontheGalaxy',
   repoUrl: 'https://github.com/AarontheGalaxy/AetherCast',

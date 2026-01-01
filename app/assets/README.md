@@ -1,6 +1,6 @@
 # 🐢 AetherCast App Icons
 
-# 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+# 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 
 ## Required Assets
 

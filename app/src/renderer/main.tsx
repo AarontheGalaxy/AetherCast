@@ -1,12 +1,12 @@
 /**
  * 🐢 AetherCast - React Entry Point
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Application bootstrap file that mounts the React application
  * 🐢 to the DOM and enables React Strict Mode for development.
  * 🐢
  * 🐢 @module main
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import React from 'react';

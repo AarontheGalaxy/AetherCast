@@ -1,13 +1,13 @@
 /**
  * 🐢 AetherCast - Main Application Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Root React component that orchestrates the entire UI.
  * 🐢 Handles initialization, permission checks, and layout composition.
  * 🐢 Enhanced with Framer Motion animations for Apple-like experience.
  * 🐢
  * 🐢 @module App
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import React, { useEffect, useState } from 'react';
@@ -53,7 +53,7 @@ export default function App() {
     console.log(`
     ╔═══════════════════════════════════════════════════════╗
     ║  🐢 AetherCast v1.1.0 - Screen Mirroring              ║
-    ║  🐢 Developed by Eren (@AarontheGalaxy)               ║
+    ║  🐢 Developed by @AarontheGalaxy ()               ║
     ║  🐢 Press Cmd+Shift+P to toggle performance overlay   ║
     ╚═══════════════════════════════════════════════════════╝
     `);

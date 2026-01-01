@@ -1,5 +1,5 @@
 //! 🐢 PIN-based pairing system
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Provides secure 4-digit PIN pairing between the Mac and TV.
 //! 🐢 Includes expiration, lockout protection, and failed attempt tracking.

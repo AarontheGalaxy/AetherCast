@@ -1,5 +1,5 @@
 //! 🐢 AetherCast Core - High-performance screen capture and WebRTC streaming engine
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 This crate provides the core functionality for AetherCast:
 //! 🐢 - Screen capture using Apple's ScreenCaptureKit (60 FPS, 4K support)

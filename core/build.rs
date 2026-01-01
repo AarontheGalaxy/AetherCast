@@ -1,5 +1,5 @@
 //! 🐢 AetherCast Build Script
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Links against macOS native frameworks for screen capture and video encoding
 //! 🐢 Requires macOS 12.3+ for ScreenCaptureKit support

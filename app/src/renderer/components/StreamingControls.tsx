@@ -1,14 +1,15 @@
 /**
  * 🐢 AetherCast - Streaming Controls Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Primary control for starting and stopping the screen stream.
  * 🐢 Shows streaming status and connected client count.
  * 🐢
  * 🐢 @module StreamingControls
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
+import React from 'react';
 import { Play, Square, Loader2 } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
 

@@ -1,5 +1,5 @@
 //! 🐢 mDNS/Bonjour discovery service
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Allows TVs to automatically discover the AetherCast server on the local network.
 //! 🐢 Uses Apple Bonjour protocol for zero-configuration networking.

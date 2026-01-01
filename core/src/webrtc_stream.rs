@@ -1,5 +1,5 @@
 //! 🐢 WebRTC streaming module
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Provides WebRTC-based video streaming for ultra-low latency screen sharing.
 //! 🐢 Handles peer connections, ICE negotiation, and RTP packet transmission.

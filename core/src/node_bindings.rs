@@ -1,5 +1,5 @@
 //! 🐢 Node.js bindings using Neon
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Exposes the AetherCast Rust core to Node.js/Electron.
 //! 🐢 Provides high-performance FFI bridge for screen capture and streaming.

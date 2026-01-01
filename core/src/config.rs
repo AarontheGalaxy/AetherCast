@@ -1,5 +1,5 @@
 //! 🐢 Stream configuration for AetherCast
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Defines quality presets, codec options, and streaming parameters
 //! 🐢 Supports everything from 720p to 4K @ 60fps

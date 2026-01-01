@@ -1,5 +1,5 @@
 //! 🐢 Error types for AetherCast
-//! 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+//! 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
 //! 🐢
 //! 🐢 Comprehensive error handling with descriptive English messages
 //! 🐢 All errors include context for debugging and user feedback

@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   🐢 AetherCast - macOS Entitlements
-  🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+  🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
   
   This file declares the app's entitlements for macOS security features.
   Required for screen capture, network access, and proper sandboxing.

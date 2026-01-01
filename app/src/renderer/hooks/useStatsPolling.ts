@@ -1,12 +1,12 @@
 /**
  * 🐢 AetherCast - Stats Polling Hook
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 React hook that polls streaming statistics at regular intervals.
  * 🐢 Automatically starts/stops polling based on streaming state.
  * 🐢
  * 🐢 @module useStatsPolling
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import { useEffect, useRef } from 'react';

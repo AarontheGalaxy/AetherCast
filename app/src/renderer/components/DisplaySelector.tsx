@@ -1,13 +1,13 @@
 /**
  * AetherCast - Display Selector Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  *
  * Multi-monitor selection interface allowing users to choose
  * which display to cast when multiple monitors are connected.
  * Integrates with ScreenCaptureKit's display selection in Rust core.
  *
  * @module DisplaySelector
- * @author Eren (@AarontheGalaxy)
+ * @author @AarontheGalaxy
  */
 
 import React, { useEffect } from 'react';

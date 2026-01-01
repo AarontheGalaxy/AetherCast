@@ -1,13 +1,13 @@
 /**
  * 🐢 AetherCast - Main Process Entry Point
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 This is the Electron main process that orchestrates the entire application.
  * 🐢 It manages window creation, IPC communication with renderer, system tray,
  * 🐢 and bridges to the native Rust core for screen capture operations.
  * 🐢
  * 🐢 @module main
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
 import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage } from 'electron';

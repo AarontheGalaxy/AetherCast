@@ -1,20 +1,21 @@
 /**
  * 🐢 AetherCast - Stats Display Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Real-time streaming statistics display showing FPS, bitrate,
  * 🐢 latency, and connected client count during active streams.
  * 🐢
  * 🐢 @module StatsDisplay
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
+import React, { ReactNode } from 'react';
 import { Gauge, Zap, Clock, Users } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
 
 // 🐢 Props interface for individual stat cards
 interface StatCardProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string;
   unit?: string;

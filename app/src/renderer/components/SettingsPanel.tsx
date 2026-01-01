@@ -1,20 +1,23 @@
 /**
  * 🐢 AetherCast - Settings Panel Component
- * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ * 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
  * 🐢
  * 🐢 Expandable settings panel for configuring quality presets,
  * 🐢 bitrate, and display selection for multi-monitor setups.
  * 🐢 Includes GitHub Star button for community support.
  * 🐢
  * 🐢 @module SettingsPanel
- * 🐢 @author Eren (@AarontheGalaxy)
+ * 🐢 @author @AarontheGalaxy
  */
 
-import React, { useState } from 'react';
+import React, { useState, ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Monitor, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
 import { GitHubStarButton } from './AboutPanel';
+
+// 🐢 Type alias for select change event
+type SelectChangeEvent = ChangeEvent<HTMLSelectElement>;
 
 // 🐢 Quality preset options
 const QUALITY_PRESETS = [
@@ -90,7 +93,7 @@ export function SettingsPanel() {
             <div className="relative">
               <select
                 value={selectedDisplayId}
-                onChange={(e) => handleDisplayChange(Number(e.target.value))}
+                onChange={(e: SelectChangeEvent) => handleDisplayChange(Number(e.target.value))}
                 disabled={isStreaming}
                 className="select appearance-none pr-10"
               >
@@ -111,7 +114,7 @@ export function SettingsPanel() {
             </label>
             <select
               value={config.preset}
-              onChange={(e) => handlePresetChange(e.target.value)}
+              onChange={(e: SelectChangeEvent) => handlePresetChange(e.target.value)}
               disabled={isStreaming}
               className="select"
             >
@@ -130,7 +133,7 @@ export function SettingsPanel() {
             </label>
             <select
               value={config.bitrate}
-              onChange={(e) => handleBitrateChange(Number(e.target.value))}
+              onChange={(e: SelectChangeEvent) => handleBitrateChange(Number(e.target.value))}
               disabled={isStreaming}
               className="select"
             >
