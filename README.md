@@ -2,7 +2,16 @@
 
 <div align="center">
 
-![AetherCast Logo](https://via.placeholder.com/200x200/3b82f6/ffffff?text=AC)
+```
+    ___    ________________  ______________  _________   ___________
+   /   |  / ____/_  __/ / / / ____/ __ \/ / / / ___/ /  /  ___/ ___/
+  / /| | / __/   / / / /_/ / __/ / /_/ / / / /\__ \/ /  \__ \\__ \
+ / ___ |/ /___  / / / __  / /___/ _, _/ /_/ /___/ / /  ___/ /__/ /
+/_/  |_/_____/ /_/ /_/ /_/_____/_/ |_|\____//____/_/  /____/____/
+
+        🐢  Wireless Screen Mirroring  •  macOS → Smart TV  🐢
+              Developed by Eren (@AarontheGalaxy)
+```
 
 ### Wireless Screen Mirroring from macOS to Smart TVs
 
@@ -591,6 +600,22 @@ flowchart TB
 
 All notable changes to this project will be documented in this section.
 
+### [1.0.1] - 2026-01-02
+
+#### Fixed
+
+- Replaced broken placeholder image with professional ASCII art branding
+- Resolved global TypeScript dependency issues (ts2307 errors)
+- Added comprehensive type declarations for React, Framer Motion, Lucide, and Electron
+- Updated tsconfig.json with proper typeRoots for module resolution
+- Fixed unused import warnings in SettingsPanel and App components
+
+#### Added
+
+- ASCII art banner featuring AetherCast branding with turtle signature
+- Global type declaration file (`src/types/global.d.ts`) for development without node_modules
+- Enhanced Attribution section with @AarontheGalaxy maintainer credit
+
 ### [1.0.0] - 2024-01-XX
 
 #### Added
@@ -626,6 +651,21 @@ All notable changes to this project will be documented in this section.
 - [React](https://reactjs.org/) - UI component library
 - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
 - [Neon](https://neon-bindings.com/) - Rust bindings for Node.js
+
+## 👤 Maintainer
+
+<div align="center">
+
+**Eren (@AarontheGalaxy)**
+
+[![GitHub](https://img.shields.io/badge/GitHub-@AarontheGalaxy-181717?logo=github)](https://github.com/AarontheGalaxy)
+
+🐢 _"Built with passion, optimized for performance"_ 🐢
+
+This project is actively maintained by [@AarontheGalaxy](https://github.com/AarontheGalaxy).  
+Contributions, issues, and feature requests are welcome!
+
+</div>
 
 ---
 
