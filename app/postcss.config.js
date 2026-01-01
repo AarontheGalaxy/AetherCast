@@ -7,7 +7,7 @@
  * 🐢 @author AetherCast Team
  */
 
-export default {
+module.exports = {
   plugins: {
     tailwindcss: {},
     autoprefixer: {},
