@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# 🐢 AetherCast Quick Start Script
-# 🐢
-# 🐢 Launches the AetherCast application for development or testing.
-# 🐢 Starts both the Electron app and the TV receiver server.
-# 🐢
-# 🐢 Usage: ./run.sh
-# 🐢
-# 🐢 @author AetherCast Team
+# AetherCast Quick Start Script
+# 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+#
+# Launches the AetherCast application for development or testing.
+# Starts both the Electron app and the TV receiver server.
+#
+# Usage: ./run.sh
+#
 
 set -e
 

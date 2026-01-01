@@ -1,13 +1,14 @@
 #!/bin/bash
 
-# 🐢 AetherCast Setup Script
-# 🐢
-# 🐢 This script installs all dependencies and sets up the development environment
-# 🐢 for the AetherCast screen mirroring application.
-# 🐢
-# 🐢 Usage: ./setup.sh
-# 🐢 Requirements: macOS with Xcode Command Line Tools
-# 🐢
+# AetherCast Setup Script
+# 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+#
+# This script installs all dependencies and sets up the development environment
+# for the AetherCast screen mirroring application.
+#
+# Usage: ./setup.sh
+# Requirements: macOS with Xcode Command Line Tools
+#
 # 🐢 @author AetherCast Team
 
 set -e

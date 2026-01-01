@@ -45,6 +45,27 @@
 - **🎛️ Quality Presets** — From 720p to 4K @ 60fps
 - **🌐 No Internet Required** — Works entirely on your local network
 
+---
+
+## 🐢 Attribution & Usage
+
+> **This project is developed and maintained by Eren ([@AarontheGalaxy](https://github.com/AarontheGalaxy))**
+
+AetherCast is **free and open-source** under the MIT License. You are welcome to:
+
+- ✅ Use it for personal or commercial projects
+- ✅ Modify and customize the code
+- ✅ Distribute your own versions
+- ✅ Learn from the codebase
+
+**Attribution is appreciated** (though not legally required):
+```
+🐢 Developed by Eren (@AarontheGalaxy)
+🔗 https://github.com/AarontheGalaxy/AetherCast
+```
+
+---
+
 ## 📋 Requirements
 
 - **macOS 12.3** (Monterey) or later
@@ -93,7 +114,18 @@ This will:
 
 <div align="center">
 
-![Install Screenshot Placeholder](https://via.placeholder.com/600x400/0f0f14/3b82f6?text=Drag+AetherCast+to+Applications)
+```
+┌────────────────────────────────────────────────┐
+│                                                │
+│   💿  Drag AetherCast.app to Applications  💿  │
+│                                                │
+│      ┌─────────┐          ┌─────────┐         │
+│      │  🐢     │    →     │  📁     │         │
+│      │AetherCast│          │   Apps  │         │
+│      └─────────┘          └─────────┘         │
+│                                                │
+└────────────────────────────────────────────────┘
+```
 
 _Drag the AetherCast icon to your Applications folder_
 

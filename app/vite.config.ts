@@ -1,11 +1,11 @@
 /**
- * 🐢 AetherCast - Vite Configuration
- * 🐢
- * 🐢 Build configuration for the React renderer process.
- * 🐢 Uses Vite for fast HMR during development.
- * 🐢
- * 🐢 @module vite.config
- * 🐢 @author AetherCast Team
+ * AetherCast - Vite Configuration
+ * 🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+ *
+ * Build configuration for the React renderer process.
+ * Uses Vite for fast HMR during development.
+ *
+ * @module vite.config
  */
 
 import { defineConfig } from 'vite';
