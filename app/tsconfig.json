@@ -8,9 +8,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "react",
-    "jsxFactory": "React.createElement",
-    "jsxFragmentFactory": "React.Fragment",
+    "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
@@ -20,15 +18,9 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "react": ["./src/types/react-shim.d.ts"],
-      "react-dom": ["./src/types/react-shim.d.ts"],
-      "framer-motion": ["./src/types/react-shim.d.ts"],
-      "lucide-react": ["./src/types/react-shim.d.ts"],
-      "zustand": ["./src/types/react-shim.d.ts"]
-    },
-    "typeRoots": ["./src/types", "./node_modules/@types"]
+      "@/*": ["src/*"]
+    }
   },
-  "include": ["src/renderer/**/*", "src/types/**/*"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]
 }

@@ -15,6 +15,7 @@
 
 ### Wireless Screen Mirroring from macOS to Smart TVs
 
+[![Build Status](https://github.com/AarontheGalaxy/AetherCast/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/AarontheGalaxy/AetherCast/actions/workflows/build-and-test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![macOS](https://img.shields.io/badge/macOS-12.3+-000000?logo=apple)](https://www.apple.com/macos/)
 [![Rust](https://img.shields.io/badge/Rust-1.70+-orange?logo=rust)](https://www.rust-lang.org/)

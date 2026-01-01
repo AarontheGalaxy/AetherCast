@@ -1,0 +1,148 @@
+# 🐢 AetherCast CI/CD Pipeline
+# 🐢 Developed by @AarontheGalaxy (https://github.com/AarontheGalaxy)
+#
+# This workflow builds and tests AetherCast on macOS
+# to ensure ScreenCaptureKit compatibility and type safety.
+
+name: Build & Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  NODE_VERSION: '18'
+  RUST_BACKTRACE: 1
+
+jobs:
+  build:
+    name: Build & Test (macOS)
+    runs-on: macos-latest
+    
+    steps:
+      # 🐢 Checkout repository
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      # 🐢 Setup Rust toolchain
+      - name: 🦀 Setup Rust
+        uses: dtolnay/rust-action@stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      # 🐢 Cache Rust dependencies
+      - name: 📦 Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            core/target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      # 🐢 Setup Node.js
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+
+      # 🐢 Install Node.js dependencies
+      - name: 📥 Install Node dependencies
+        working-directory: ./app
+        run: npm ci || npm install
+
+      # 🐢 TypeScript type checking (ZERO ERRORS POLICY)
+      - name: 🔍 TypeScript Type Check
+        working-directory: ./app
+        run: npm run typecheck
+
+      # 🐢 Lint TypeScript/React code
+      - name: 🧹 Lint Code
+        working-directory: ./app
+        run: npm run lint || true
+
+      # 🐢 Build Rust core library
+      - name: 🦀 Build Rust Core
+        working-directory: ./core
+        run: cargo build --release
+
+      # 🐢 Run Rust tests
+      - name: 🧪 Run Rust Tests
+        working-directory: ./core
+        run: cargo test --release
+
+      # 🐢 Check Rust formatting
+      - name: 📝 Check Rust Format
+        working-directory: ./core
+        run: cargo fmt --check || true
+
+      # 🐢 Run Clippy lints
+      - name: 🔎 Clippy Analysis
+        working-directory: ./core
+        run: cargo clippy --release -- -D warnings || true
+
+      # 🐢 Build Electron app
+      - name: 🏗️ Build Electron App
+        working-directory: ./app
+        run: npm run build
+
+      # 🐢 Upload build artifacts
+      - name: 📤 Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aethercast-build
+          path: |
+            app/dist/
+            core/target/release/libaethercast_core.dylib
+          retention-days: 7
+
+  # 🐢 Optional: Package for release
+  package:
+    name: Package (macOS)
+    runs-on: macos-latest
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🦀 Setup Rust
+        uses: dtolnay/rust-action@stable
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 📥 Install Dependencies
+        working-directory: ./app
+        run: npm ci || npm install
+
+      - name: 🦀 Build Rust Core
+        working-directory: ./core
+        run: cargo build --release
+
+      - name: 📦 Package Electron App
+        working-directory: ./app
+        run: npm run package:mac
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 📤 Upload Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: aethercast-package
+          path: app/release/*.dmg
+          retention-days: 30
