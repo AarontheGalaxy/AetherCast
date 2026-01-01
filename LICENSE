@@ -1,0 +1,70 @@
+MIT License
+
+Copyright (c) 2024 AetherCast Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+ATTRIBUTION GUIDELINES (Requested, not legally required)
+
+While the MIT License does not legally require attribution beyond maintaining
+the copyright notice, we kindly request that users of AetherCast consider the
+following voluntary attribution guidelines:
+
+1. OPEN SOURCE PROJECTS
+   If you use AetherCast in an open-source project, please include a line such
+   as "Built with AetherCast" or "Powered by AetherCast" in your README with a
+   link to https://github.com/AarontheGalaxy/AetherCast
+
+2. COMMERCIAL APPLICATIONS
+   If you incorporate AetherCast into a commercial product, we request that you
+   include "Powered by AetherCast" in your application's About section, Help
+   documentation, or credits screen.
+
+3. DERIVATIVE WORKS
+   If you create a derivative work, please clearly indicate what modifications
+   were made to the original AetherCast codebase, and maintain this license
+   file with its attribution guidelines intact.
+
+4. DOCUMENTATION & TUTORIALS
+   If you write documentation, tutorials, or educational content about
+   AetherCast, attribution to the original project is appreciated.
+
+These attribution requests are made in the spirit of open-source collaboration
+and community building. They are NOT legally binding requirements.
+
+THIRD-PARTY ACKNOWLEDGMENTS
+
+This software incorporates or uses the following third-party technologies:
+
+- Apple ScreenCaptureKit - Apple's screen capture framework
+- Apple VideoToolbox - Hardware video encoding framework
+- WebRTC - Real-time communication protocol (https://webrtc.org/)
+- Electron - Cross-platform desktop framework (https://electronjs.org/)
+- React - UI component library (https://reactjs.org/)
+- Rust - Systems programming language (https://rust-lang.org/)
+- Tailwind CSS - Utility-first CSS framework (https://tailwindcss.com/)
+- Neon - Rust bindings for Node.js (https://neon-bindings.com/)
+- Zustand - React state management (https://github.com/pmndrs/zustand)
+- Lucide - Icon library (https://lucide.dev/)
+- Tokio - Rust async runtime (https://tokio.rs/)
+- webrtc-rs - Rust WebRTC implementation
+
+Each of these projects has its own license terms which should be respected.

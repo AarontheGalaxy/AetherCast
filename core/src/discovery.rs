@@ -1,0 +1,223 @@
+//! 🐢 mDNS/Bonjour discovery service
+//! 🐢
+//! 🐢 Allows TVs to automatically discover the AetherCast server on the local network.
+//! 🐢 Uses Apple Bonjour protocol for zero-configuration networking.
+
+use crate::error::{AetherError, Result};
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use parking_lot::RwLock;
+use tracing::{info, debug, warn, error};
+use mdns_sd::{ServiceDaemon, ServiceInfo};
+
+/// 🐢 Service type for AetherCast - discoverable on local network
+const SERVICE_TYPE: &str = "_aethercast._tcp.local.";
+
+/// 🐢 mDNS discovery service for zero-config networking
+pub struct MDNSDiscovery {
+    service_name: String,
+    mdns: ServiceDaemon,
+    is_running: Arc<AtomicBool>,
+    registered_service: Arc<RwLock<Option<String>>>,
+}
+
+impl MDNSDiscovery {
+    /// 🐢 Create a new mDNS discovery service
+    pub fn new(service_name: &str) -> Result<Self> {
+        info!("🐢 Creating mDNS discovery service for '{}'", service_name);
+        
+        let mdns = ServiceDaemon::new()
+            .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
+
+        Ok(Self {
+            service_name: service_name.to_string(),
+            mdns,
+            is_running: Arc::new(AtomicBool::new(false)),
+            registered_service: Arc::new(RwLock::new(None)),
+        })
+    }
+
+    /// 🐢 Register the service for discovery on the network
+    pub fn register(&self, port: u16, hostname: Option<&str>) -> Result<()> {
+        if self.is_running.load(Ordering::SeqCst) {
+            return Err(AetherError::DiscoveryError("🐢 Already registered".to_string()));
+        }
+
+        let host = hostname.unwrap_or("aethercast.local.");
+        let instance_name = format!("{}.{}", self.service_name, SERVICE_TYPE);
+
+        info!("🐢 Registering mDNS service: {} on port {}", instance_name, port);
+
+        // 🐢 Get local IP addresses
+        let ip_addresses = Self::get_local_ips();
+        
+        if ip_addresses.is_empty() {
+            warn!("🐢 No local IP addresses found, using loopback");
+        }
+
+        let properties = [
+            ("version", "1.0.0"),
+            ("platform", "macos"),
+            ("features", "screen-capture,webrtc"),
+        ];
+
+        let service_info = ServiceInfo::new(
+            SERVICE_TYPE,
+            &self.service_name,
+            host,
+            &ip_addresses.first().map(|s| s.as_str()).unwrap_or("127.0.0.1"),
+            port,
+            Some(properties.into_iter().collect()),
+        ).map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
+
+        self.mdns.register(service_info)
+            .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
+
+        self.is_running.store(true, Ordering::SeqCst);
+        *self.registered_service.write() = Some(instance_name);
+
+        info!("🐢 mDNS service registered successfully");
+        info!("🐢   Service: {}", self.service_name);
+        info!("🐢   Type: {}", SERVICE_TYPE);
+        info!("🐢   Port: {}", port);
+        for ip in &ip_addresses {
+            info!("🐢   IP: {}", ip);
+        }
+
+        Ok(())
+    }
+
+    /// 🐢 Unregister the service from the network
+    pub fn unregister(&self) -> Result<()> {
+        if !self.is_running.load(Ordering::SeqCst) {
+            return Ok(());
+        }
+
+        info!("🐢 Unregistering mDNS service");
+
+        if let Some(service_name) = self.registered_service.read().as_ref() {
+            self.mdns.unregister(service_name)
+                .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
+        }
+
+        self.is_running.store(false, Ordering::SeqCst);
+        *self.registered_service.write() = None;
+
+        Ok(())
+    }
+
+    /// 🐢 Browse for other AetherCast services on the network
+    pub fn browse(&self) -> Result<Vec<DiscoveredService>> {
+        info!("🐢 Browsing for AetherCast services on network...");
+        
+        let receiver = self.mdns.browse(SERVICE_TYPE)
+            .map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
+
+        let mut services = Vec::new();
+        
+        // Collect events for a short time
+        let timeout = std::time::Duration::from_secs(2);
+        let start = std::time::Instant::now();
+
+        while start.elapsed() < timeout {
+            match receiver.recv_timeout(std::time::Duration::from_millis(100)) {
+                Ok(event) => {
+                    match event {
+                        mdns_sd::ServiceEvent::ServiceResolved(info) => {
+                            debug!("Discovered service: {:?}", info);
+                            services.push(DiscoveredService {
+                                name: info.get_fullname().to_string(),
+                                host: info.get_hostname().to_string(),
+                                port: info.get_port(),
+                                addresses: info.get_addresses()
+                                    .iter()
+                                    .map(|a| a.to_string())
+                                    .collect(),
+                            });
+                        }
+                        _ => {}
+                    }
+                }
+                Err(_) => continue,
+            }
+        }
+
+        info!("🐢 Found {} AetherCast service(s)", services.len());
+        Ok(services)
+    }
+
+    /// 🐢 Get local IP addresses for the machine
+    fn get_local_ips() -> Vec<String> {
+        let mut ips = Vec::new();
+        
+        if let Ok(interfaces) = get_if_addrs::get_if_addrs() {
+            for iface in interfaces {
+                if !iface.is_loopback() {
+                    match iface.addr {
+                        get_if_addrs::IfAddr::V4(addr) => {
+                            ips.push(addr.ip.to_string());
+                        }
+                        get_if_addrs::IfAddr::V6(_) => {
+                            // Skip IPv6 for simplicity
+                        }
+                    }
+                }
+            }
+        }
+
+        if ips.is_empty() {
+            ips.push("127.0.0.1".to_string());
+        }
+
+        ips
+    }
+
+    /// 🐢 Get the service name
+    pub fn service_name(&self) -> &str {
+        &self.service_name
+    }
+
+    /// 🐢 Check if service is registered
+    pub fn is_registered(&self) -> bool {
+        self.is_running.load(Ordering::SeqCst)
+    }
+
+    /// 🐢 Get local IP address for display
+    pub fn get_local_address() -> Option<String> {
+        Self::get_local_ips().into_iter().next()
+    }
+}
+
+impl Drop for MDNSDiscovery {
+    fn drop(&mut self) {
+        let _ = self.unregister();
+        let _ = self.mdns.shutdown();
+    }
+}
+
+/// 🐢 Discovered service information
+#[derive(Debug, Clone)]
+pub struct DiscoveredService {
+    pub name: String,
+    pub host: String,
+    pub port: u16,
+    pub addresses: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_discovery_creation() {
+        let discovery = MDNSDiscovery::new("TestAetherCast");
+        assert!(discovery.is_ok());
+    }
+
+    #[test]
+    fn test_get_local_ips() {
+        let ips = MDNSDiscovery::get_local_ips();
+        assert!(!ips.is_empty());
+    }
+}

@@ -1,0 +1,272 @@
+/**
+ * 🐢 AetherCast - Main Process Entry Point
+ * 🐢
+ * 🐢 This is the Electron main process that orchestrates the entire application.
+ * 🐢 It manages window creation, IPC communication with renderer, system tray,
+ * 🐢 and bridges to the native Rust core for screen capture operations.
+ * 🐢
+ * 🐢 @module main
+ * 🐢 @author AetherCast Team
+ */
+
+import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage } from 'electron';
+import * as path from 'path';
+
+// 🐢 Reference to main window and tray
+let mainWindow: BrowserWindow | null = null;
+let tray: Tray | null = null;
+
+// 🐢 Mock native module interface (replaced by actual Rust bindings in production)
+const aethercast = {
+  isInitialized: false,
+  config: {
+    preset: 'high',
+    width: 1920,
+    height: 1080,
+    fps: 60,
+    bitrate: 10000,
+    signalingPort: 8080,
+  },
+  stats: {
+    fps: 0,
+    bitrate: 0,
+    latencyMs: 0,
+    connectedClients: 0,
+    isStreaming: false,
+  },
+  pin: '0000',
+  streaming: false,
+
+  init(config: any) {
+    this.config = { ...this.config, ...config };
+    this.isInitialized = true;
+    this.pin = String(Math.floor(1000 + Math.random() * 9000));
+    console.log('[AetherCast] Initialized with config:', this.config);
+    return true;
+  },
+
+  async startStreaming() {
+    console.log('[AetherCast] Starting streaming...');
+    this.streaming = true;
+    this.stats.isStreaming = true;
+    return true;
+  },
+
+  async stopStreaming() {
+    console.log('[AetherCast] Stopping streaming...');
+    this.streaming = false;
+    this.stats.isStreaming = false;
+    return true;
+  },
+
+  getPin() {
+    return this.pin;
+  },
+
+  regeneratePin() {
+    this.pin = String(Math.floor(1000 + Math.random() * 9000));
+    return this.pin;
+  },
+
+  getStats() {
+    // Simulate varying stats when streaming
+    if (this.streaming) {
+      this.stats.fps = 58 + Math.random() * 4;
+      this.stats.bitrate = (this.config.bitrate || 10000) * (0.9 + Math.random() * 0.2);
+      this.stats.latencyMs = 5 + Math.random() * 15;
+    }
+    return { ...this.stats };
+  },
+
+  isStreaming() {
+    return this.streaming;
+  },
+
+  getDisplays() {
+    return screen.getAllDisplays().map((display, index) => ({
+      id: display.id,
+      name: index === 0 ? 'Primary Display' : `Display ${index + 1}`,
+      width: display.bounds.width,
+      height: display.bounds.height,
+      isPrimary: index === 0,
+    }));
+  },
+
+  updateConfig(config: any) {
+    this.config = { ...this.config, ...config };
+    return true;
+  },
+
+  // 🐢 Check screen recording permission (macOS)
+  checkPermission() {
+    if (process.platform === 'darwin') {
+      return systemPreferences.getMediaAccessStatus('screen') === 'granted';
+    }
+    return true;
+  },
+
+  // 🐢 Request screen recording permission from user
+  requestPermission() {
+    if (process.platform === 'darwin') {
+      // 🐢 This will trigger the system permission dialog
+      systemPreferences.askForMediaAccess('screen');
+      return true;
+    }
+    return true;
+  },
+
+  // 🐢 Get local network address for receiver connection
+  getLocalAddress() {
+    const { networkInterfaces } = require('os');
+    const nets = networkInterfaces();
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name]) {
+        if (net.family === 'IPv4' && !net.internal) {
+          return net.address;
+        }
+      }
+    }
+    return '127.0.0.1';
+  },
+
+  // 🐢 Build WebSocket signaling URL for TV receivers
+  getSignalingUrl() {
+    const ip = this.getLocalAddress();
+    return `ws://${ip}:${this.config.signalingPort}/ws`;
+  },
+};
+
+/**
+ * 🐢 Create the main application window
+ * 🐢 Configures frameless window with custom title bar for macOS
+ */
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 480,
+    height: 720,
+    minWidth: 400,
+    minHeight: 600,
+    frame: false,
+    transparent: false,
+    backgroundColor: '#202123',
+    titleBarStyle: 'hiddenInset',
+    trafficLightPosition: { x: 16, y: 16 },
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.js'),
+    },
+    show: false,
+  });
+
+  // 🐢 Load the app - development uses Vite dev server
+  if (process.env.NODE_ENV === 'development') {
+    mainWindow.loadURL('http://localhost:5173');
+    mainWindow.webContents.openDevTools({ mode: 'detach' });
+  } else {
+    mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+  }
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.show();
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+}
+
+/**
+ * 🐢 Create system tray icon and menu
+ * 🐢 Allows quick access to streaming controls from menu bar
+ */
+function createTray() {
+  // 🐢 Create a simple tray icon (in production, use a proper icon file)
+  const icon = nativeImage.createEmpty();
+  tray = new Tray(icon);
+  
+  const contextMenu = Menu.buildFromTemplate([
+    { label: 'Open AetherCast', click: () => mainWindow?.show() },
+    { type: 'separator' },
+    { 
+      label: 'Start Streaming', 
+      click: () => {
+        aethercast.startStreaming();
+        mainWindow?.webContents.send('streaming-state-changed', true);
+      }
+    },
+    { 
+      label: 'Stop Streaming', 
+      click: () => {
+        aethercast.stopStreaming();
+        mainWindow?.webContents.send('streaming-state-changed', false);
+      }
+    },
+    { type: 'separator' },
+    { label: 'Quit', click: () => app.quit() },
+  ]);
+
+  tray.setToolTip('AetherCast');
+  tray.setContextMenu(contextMenu);
+}
+
+/**
+ * 🐢 Setup IPC (Inter-Process Communication) Handlers
+ * 🐢 These handlers bridge renderer requests to native functionality
+ */
+function setupIpcHandlers() {
+  // 🐢 Core streaming IPC handlers
+  ipcMain.handle('aethercast:init', (_, config) => aethercast.init(config));
+  ipcMain.handle('aethercast:start-streaming', () => aethercast.startStreaming());
+  ipcMain.handle('aethercast:stop-streaming', () => aethercast.stopStreaming());
+  ipcMain.handle('aethercast:get-pin', () => aethercast.getPin());
+  ipcMain.handle('aethercast:regenerate-pin', () => aethercast.regeneratePin());
+  ipcMain.handle('aethercast:get-stats', () => aethercast.getStats());
+  ipcMain.handle('aethercast:is-streaming', () => aethercast.isStreaming());
+  ipcMain.handle('aethercast:get-displays', () => aethercast.getDisplays());
+  ipcMain.handle('aethercast:update-config', (_, config) => aethercast.updateConfig(config));
+  ipcMain.handle('aethercast:check-permission', () => aethercast.checkPermission());
+  ipcMain.handle('aethercast:request-permission', () => aethercast.requestPermission());
+  ipcMain.handle('aethercast:get-local-address', () => aethercast.getLocalAddress());
+  ipcMain.handle('aethercast:get-signaling-url', () => aethercast.getSignalingUrl());
+
+  // 🐢 Window control IPC handlers
+  ipcMain.on('window:minimize', () => mainWindow?.minimize());
+  ipcMain.on('window:maximize', () => {
+    if (mainWindow?.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow?.maximize();
+    }
+  });
+  ipcMain.on('window:close', () => mainWindow?.close());
+}
+
+// 🐢 App lifecycle management
+app.whenReady().then(() => {
+  setupIpcHandlers();
+  createWindow();
+  createTray();
+
+  // 🐢 macOS: Re-create window when dock icon clicked
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
+    } else {
+      mainWindow?.show();
+    }
+  });
+});
+
+// 🐢 Quit when all windows closed (except on macOS)
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+app.on('before-quit', async () => {
+  if (aethercast.isStreaming()) {
+    await aethercast.stopStreaming();
+  }
+});

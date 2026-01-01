@@ -1,0 +1,123 @@
+# 🐢 AetherCast Gitignore
+# This file specifies intentionally untracked files to ignore
+
+# Dependencies
+node_modules/
+.pnpm-store/
+.yarn/
+
+# Build outputs
+/core/target/
+/app/dist/
+/app/dist-electron/
+/app/out/
+*.node
+
+# Rust
+*.rs.bk
+Cargo.lock
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+*.dylib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+
+# Environment
+.env
+.env.local
+.env.*.local
+.envrc
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+junit.xml
+test-results/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Build artifacts
+*.dmg
+*.pkg
+*.zip
+*.tar.gz
+*.app
+*.deb
+*.rpm
+*.snap
+*.AppImage
+
+# TypeScript
+*.tsbuildinfo
+
+# Vite
+.vite/
+
+# Electron Builder
+/release/
+/build/*.js
+/build/*.map
+
+# Neon build
+/core/index.node
+/core/artifacts/
+/core/native/
+
+# Cache directories
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.turbo/
+
+# Debug files
+*.pdb
+*.dSYM/
+core.[0-9]*
+
+# Secrets (never commit!)
+*.pem
+*.key
+*.cert
+*.p12
+secrets/
+credentials/

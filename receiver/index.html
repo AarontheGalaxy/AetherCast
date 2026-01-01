@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<!--
+  🐢 AetherCast - TV Receiver Web Application
+  🐢
+  🐢 HTML5/WebRTC receiver that runs in Smart TV browsers.
+  🐢 Connects to the desktop app via WebSocket signaling and
+  🐢 displays the mirrored screen content using WebRTC.
+  🐢
+  🐢 @module receiver
+  🐢 @author AetherCast Team
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0d0f">
+  <title>AetherCast Receiver</title>
+  <!-- 🐢 Embedded styles for standalone operation -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* 🐢 Color palette */
+    :root {
+      --dark-900: #202123;
+      --dark-800: #343541;
+      --dark-700: #40414f;
+      --dark-600: #565869;
+      --dark-500: #8e8ea0;
+      --dark-400: #acacbe;
+      --dark-300: #c5c5d2;
+      --dark-100: #ececf1;
+      --accent-500: #3b82f6;
+      --accent-600: #2563eb;
+      --success-500: #22c55e;
+      --error-500: #ef4444;
+    }
+
+    /* 🐢 Base body styles */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0d0d0f 0%, #1a1a2e 50%, #0d0d0f 100%);
+      color: var(--dark-100);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 🐢 Container layout */
+    .container {
+      text-align: center;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    /* 🐢 Logo styling */
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+    }
+
+    .logo svg {
+      width: 40px;
+      height: 40px;
+      fill: white;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, var(--accent-500), #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--dark-500);
+      margin-bottom: 2rem;
+    }
+
+    /* PIN Input */
+    .pin-section {
+      margin-bottom: 2rem;
+    }
+
+    .pin-label {
+      font-size: 0.875rem;
+      color: var(--dark-400);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .pin-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .pin-input {
+      width: 60px;
+      height: 70px;
+      font-size: 2rem;
+      font-weight: bold;
+      text-align: center;
+      background: var(--dark-800);
+      border: 2px solid var(--dark-600);
+      border-radius: 12px;
+      color: var(--accent-500);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .pin-input:focus {
+      border-color: var(--accent-500);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .pin-input::placeholder {
+      color: var(--dark-600);
+    }
+
+    /* Connect Button */
+    .connect-btn {
+      width: 100%;
+      padding: 1rem 2rem;
+      font-size: 1.125rem;
+      font-weight: 600;
+      background: var(--accent-600);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 1rem;
+    }
+
+    .connect-btn:hover {
+      background: var(--accent-500);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+    }
+
+    .connect-btn:active {
+      transform: translateY(0);
+    }
+
+    .connect-btn:disabled {
+      background: var(--dark-600);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Status */
+    .status {
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .status.visible {
+      display: block;
+    }
+
+    .status.connecting {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--accent-500);
+    }
+
+    .status.connected {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--success-500);
+    }
+
+    .status.error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--error-500);
+    }
+
+    /* Video Container */
+    .video-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: black;
+      display: none;
+      z-index: 100;
+    }
+
+    .video-container.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Video Overlay */
+    .video-overlay {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .video-container:hover .video-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .video-stats {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .video-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .video-stat-label {
+      color: var(--dark-500);
+    }
+
+    .video-stat-value {
+      color: var(--accent-500);
+      font-weight: 600;
+    }
+
+    .disconnect-btn {
+      background: rgba(239, 68, 68, 0.9);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .disconnect-btn:hover {
+      background: var(--error-500);
+    }
+
+    /* Identify Animation */
+    .identify-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      z-index: 200;
+      display: none;
+      animation: flash 0.5s ease-in-out 3;
+    }
+
+    .identify-flash.active {
+      display: block;
+    }
+
+    @keyframes flash {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Fullscreen tip */
+    .fullscreen-tip {
+      font-size: 0.75rem;
+      color: var(--dark-500);
+    }
+  </style>
+</head>
+<body>
+  <!-- Connection UI -->
+  <div class="container" id="connectionUI">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
+      </svg>
+    </div>
+    <h1>AetherCast</h1>
+    <p class="subtitle">Wireless Screen Mirroring</p>
+
+    <div class="pin-section">
+      <label class="pin-label">Enter the PIN shown on your Mac</label>
+      <div class="pin-inputs">
+        <input type="text" class="pin-input" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+        <input type="text" class="pin-input" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+        <input type="text" class="pin-input" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+        <input type="text" class="pin-input" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+      </div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <button id="connectBtn" class="connect-btn">Connect</button>
+    
+    <p class="fullscreen-tip">Press F11 for fullscreen viewing</p>
+  </div>
+
+  <!-- Video Container -->
+  <div class="video-container" id="videoContainer">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="video-overlay">
+      <div class="video-stats">
+        <div class="video-stat">
+          <span class="video-stat-label">Resolution:</span>
+          <span class="video-stat-value" id="statResolution">--</span>
+        </div>
+        <div class="video-stat">
+          <span class="video-stat-label">FPS:</span>
+          <span class="video-stat-value" id="statFps">--</span>
+        </div>
+        <div class="video-stat">
+          <span class="video-stat-label">Latency:</span>
+          <span class="video-stat-value" id="statLatency">--</span>
+        </div>
+      </div>
+      <button class="disconnect-btn" id="disconnectBtn">Disconnect</button>
+    </div>
+  </div>
+
+  <!-- Identify Flash -->
+  <div class="identify-flash" id="identifyFlash"></div>
+
+  <script>
+    // AetherCast TV Receiver
+    class AetherCastReceiver {
+      constructor() {
+        this.ws = null;
+        this.pc = null;
+        this.isConnected = false;
+        this.reconnectAttempts = 0;
+        this.maxReconnectAttempts = 5;
+        
+        this.elements = {
+          connectionUI: document.getElementById('connectionUI'),
+          videoContainer: document.getElementById('videoContainer'),
+          video: document.getElementById('video'),
+          connectBtn: document.getElementById('connectBtn'),
+          disconnectBtn: document.getElementById('disconnectBtn'),
+          status: document.getElementById('status'),
+          pinInputs: document.querySelectorAll('.pin-input'),
+          identifyFlash: document.getElementById('identifyFlash'),
+          statResolution: document.getElementById('statResolution'),
+          statFps: document.getElementById('statFps'),
+          statLatency: document.getElementById('statLatency'),
+        };
+
+        this.setupPinInputs();
+        this.setupEventListeners();
+        this.detectServerUrl();
+      }
+
+      detectServerUrl() {
+        // Get the WebSocket URL from the current page URL
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const host = window.location.hostname;
+        const port = parseInt(window.location.port) - 1 || 8080;
+        this.wsUrl = `${protocol}//${host}:${port}/ws`;
+        console.log('WebSocket URL:', this.wsUrl);
+      }
+
+      setupPinInputs() {
+        this.elements.pinInputs.forEach((input, index) => {
+          input.addEventListener('input', (e) => {
+            const value = e.target.value.replace(/[^0-9]/g, '');
+            e.target.value = value;
+            
+            if (value && index < 3) {
+              this.elements.pinInputs[index + 1].focus();
+            }
+          });
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+              this.elements.pinInputs[index - 1].focus();
+            }
+            if (e.key === 'Enter') {
+              this.connect();
+            }
+          });
+
+          input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            const digits = paste.replace(/[^0-9]/g, '').slice(0, 4).split('');
+            digits.forEach((digit, i) => {
+              if (this.elements.pinInputs[i]) {
+                this.elements.pinInputs[i].value = digit;
+              }
+            });
+            if (digits.length === 4) {
+              this.elements.pinInputs[3].focus();
+            }
+          });
+        });
+      }
+
+      setupEventListeners() {
+        this.elements.connectBtn.addEventListener('click', () => this.connect());
+        this.elements.disconnectBtn.addEventListener('click', () => this.disconnect());
+        
+        // Fullscreen on double-click
+        this.elements.video.addEventListener('dblclick', () => {
+          if (document.fullscreenElement) {
+            document.exitFullscreen();
+          } else {
+            this.elements.videoContainer.requestFullscreen();
+          }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'f' || e.key === 'F11') {
+            e.preventDefault();
+            if (this.isConnected) {
+              if (document.fullscreenElement) {
+                document.exitFullscreen();
+              } else {
+                this.elements.videoContainer.requestFullscreen();
+              }
+            }
+          }
+          if (e.key === 'Escape' && this.isConnected) {
+            this.disconnect();
+          }
+        });
+      }
+
+      getPin() {
+        return Array.from(this.elements.pinInputs).map(input => input.value).join('');
+      }
+
+      showStatus(message, type = 'connecting') {
+        this.elements.status.textContent = message;
+        this.elements.status.className = `status visible ${type}`;
+      }
+
+      hideStatus() {
+        this.elements.status.className = 'status';
+      }
+
+      async connect() {
+        const pin = this.getPin();
+        if (pin.length !== 4) {
+          this.showStatus('Please enter a 4-digit PIN', 'error');
+          return;
+        }
+
+        this.elements.connectBtn.disabled = true;
+        this.elements.connectBtn.innerHTML = '<span class="spinner"></span>Connecting...';
+        this.showStatus('Connecting to AetherCast...', 'connecting');
+
+        try {
+          await this.connectWebSocket(pin);
+        } catch (error) {
+          this.showStatus(error.message, 'error');
+          this.resetConnectButton();
+        }
+      }
+
+      connectWebSocket(pin) {
+        return new Promise((resolve, reject) => {
+          this.ws = new WebSocket(this.wsUrl);
+
+          this.ws.onopen = () => {
+            console.log('WebSocket connected');
+            // Send authentication
+            this.send({ type: 'auth', pin });
+          };
+
+          this.ws.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            this.handleMessage(message, resolve, reject);
+          };
+
+          this.ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            reject(new Error('Connection failed. Check that AetherCast is running.'));
+          };
+
+          this.ws.onclose = () => {
+            console.log('WebSocket closed');
+            if (this.isConnected) {
+              this.handleDisconnect();
+            }
+          };
+        });
+      }
+
+      handleMessage(message, resolve, reject) {
+        console.log('Received:', message.type);
+
+        switch (message.type) {
+          case 'auth_result':
+            if (message.success) {
+              this.showStatus('Authenticated! Waiting for stream...', 'connected');
+              this.send({ type: 'info', client_name: 'Smart TV', client_type: 'tv-receiver' });
+              this.initializeWebRTC();
+              resolve();
+            } else {
+              reject(new Error(message.message || 'Invalid PIN'));
+            }
+            break;
+
+          case 'answer':
+            this.handleAnswer(message.sdp);
+            break;
+
+          case 'ice':
+            this.handleIceCandidate(message);
+            break;
+
+          case 'stream_start':
+            this.onStreamStart(message);
+            break;
+
+          case 'stream_stop':
+            this.onStreamStop();
+            break;
+
+          case 'identify':
+            this.flashScreen();
+            break;
+
+          case 'pong':
+            // Keepalive response
+            break;
+
+          case 'error':
+            this.showStatus(message.message, 'error');
+            break;
+        }
+      }
+
+      async initializeWebRTC() {
+        const config = {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+          ],
+        };
+
+        this.pc = new RTCPeerConnection(config);
+
+        this.pc.ontrack = (event) => {
+          console.log('Received track:', event.track.kind);
+          this.elements.video.srcObject = event.streams[0];
+          this.onStreamConnected();
+        };
+
+        this.pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            this.send({
+              type: 'ice',
+              candidate: event.candidate.candidate,
+              sdpMid: event.candidate.sdpMid,
+              sdpMLineIndex: event.candidate.sdpMLineIndex,
+            });
+          }
+        };
+
+        this.pc.onconnectionstatechange = () => {
+          console.log('Connection state:', this.pc.connectionState);
+          if (this.pc.connectionState === 'failed') {
+            this.handleDisconnect();
+          }
+        };
+
+        // Create and send offer
+        this.pc.addTransceiver('video', { direction: 'recvonly' });
+        
+        const offer = await this.pc.createOffer();
+        await this.pc.setLocalDescription(offer);
+        
+        this.send({ type: 'offer', sdp: offer.sdp });
+      }
+
+      async handleAnswer(sdp) {
+        const answer = new RTCSessionDescription({ type: 'answer', sdp });
+        await this.pc.setRemoteDescription(answer);
+      }
+
+      async handleIceCandidate(message) {
+        if (this.pc && message.candidate) {
+          await this.pc.addIceCandidate(new RTCIceCandidate({
+            candidate: message.candidate,
+            sdpMid: message.sdpMid,
+            sdpMLineIndex: message.sdpMLineIndex,
+          }));
+        }
+      }
+
+      onStreamConnected() {
+        this.isConnected = true;
+        this.elements.connectionUI.style.display = 'none';
+        this.elements.videoContainer.classList.add('active');
+        this.startStatsPolling();
+      }
+
+      onStreamStart(info) {
+        console.log('Stream started:', info);
+        this.elements.statResolution.textContent = `${info.width}x${info.height}`;
+        this.elements.statFps.textContent = `${info.fps}`;
+      }
+
+      onStreamStop() {
+        this.showStatus('Stream ended by host', 'error');
+        this.disconnect();
+      }
+
+      startStatsPolling() {
+        this.statsInterval = setInterval(async () => {
+          if (this.pc) {
+            const stats = await this.pc.getStats();
+            stats.forEach(report => {
+              if (report.type === 'inbound-rtp' && report.kind === 'video') {
+                this.elements.statFps.textContent = Math.round(report.framesPerSecond || 0);
+              }
+            });
+          }
+          // Send ping for latency measurement
+          const start = Date.now();
+          this.send({ type: 'ping' });
+          // Note: Real latency would be measured on pong response
+        }, 1000);
+      }
+
+      flashScreen() {
+        this.elements.identifyFlash.classList.add('active');
+        setTimeout(() => {
+          this.elements.identifyFlash.classList.remove('active');
+        }, 1500);
+      }
+
+      send(message) {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          this.ws.send(JSON.stringify(message));
+        }
+      }
+
+      disconnect() {
+        this.isConnected = false;
+        
+        if (this.statsInterval) {
+          clearInterval(this.statsInterval);
+        }
+
+        if (this.pc) {
+          this.pc.close();
+          this.pc = null;
+        }
+
+        if (this.ws) {
+          this.ws.close();
+          this.ws = null;
+        }
+
+        this.elements.video.srcObject = null;
+        this.elements.videoContainer.classList.remove('active');
+        this.elements.connectionUI.style.display = 'block';
+        
+        // Clear PIN inputs
+        this.elements.pinInputs.forEach(input => input.value = '');
+        this.elements.pinInputs[0].focus();
+        
+        this.resetConnectButton();
+        this.hideStatus();
+      }
+
+      handleDisconnect() {
+        if (this.reconnectAttempts < this.maxReconnectAttempts) {
+          this.reconnectAttempts++;
+          this.showStatus(`Connection lost. Reconnecting (${this.reconnectAttempts}/${this.maxReconnectAttempts})...`, 'connecting');
+          setTimeout(() => {
+            if (this.isConnected) {
+              this.connect();
+            }
+          }, 2000);
+        } else {
+          this.showStatus('Connection lost. Please reconnect.', 'error');
+          this.disconnect();
+        }
+      }
+
+      resetConnectButton() {
+        this.elements.connectBtn.disabled = false;
+        this.elements.connectBtn.textContent = 'Connect';
+      }
+    }
+
+    // Initialize receiver
+    const receiver = new AetherCastReceiver();
+  </script>
+</body>
+</html>

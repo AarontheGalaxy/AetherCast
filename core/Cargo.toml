@@ -1,0 +1,94 @@
+# 🐢 AetherCast Core - Rust Engine
+# 🐢 High-performance screen capture and WebRTC streaming for macOS
+# 🐢 Part of the AetherCast project - Wireless screen mirroring
+
+[package]
+name = "aethercast-core"
+version = "1.0.0"
+edition = "2021"
+authors = ["AetherCast Contributors"]
+description = "High-performance screen capture and WebRTC streaming engine for macOS 🐢"
+license = "MIT"
+repository = "https://github.com/AarontheGalaxy/AetherCast"
+keywords = ["screen-capture", "webrtc", "macos", "streaming", "screencapturekit"]
+categories = ["multimedia", "graphics"]
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "aethercast_core"
+
+[[bin]]
+name = "aethercast-server"
+path = "src/bin/server.rs"
+
+[dependencies]
+# ScreenCaptureKit bindings for macOS
+screencapturekit = "0.2"
+screencapturekit-sys = "0.2"
+
+# Core Apple frameworks
+objc = "0.2"
+objc-foundation = "0.1"
+block = "0.1"
+cocoa = "0.25"
+core-foundation = "0.9"
+core-graphics = "0.23"
+core-video-sys = "0.1"
+
+# WebRTC
+webrtc = "0.11"
+
+# Video encoding (VideoToolbox bindings)
+# We'll use FFI bindings for VideoToolbox
+metal = "0.28"
+
+# Async runtime
+tokio = { version = "1.35", features = ["full"] }
+futures = "0.3"
+async-trait = "0.1"
+
+# mDNS/Bonjour for zero-config discovery
+mdns-sd = "0.11"
+
+# Signaling server
+warp = "0.3"
+tokio-tungstenite = "0.21"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Neon for Node.js bindings
+neon = { version = "1.0", default-features = false, features = ["napi-6"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Utils
+uuid = { version = "1.6", features = ["v4"] }
+rand = "0.8"
+base64 = "0.21"
+bytes = "1.5"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+
+[build-dependencies]
+cc = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[features]
+default = ["neon/napi-6"]

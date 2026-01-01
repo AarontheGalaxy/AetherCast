@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!--
+  🐢 AetherCast - Renderer Entry HTML
+  🐢
+  🐢 Entry point HTML for the Electron renderer process.
+  🐢 Loads the React application via Vite.
+  🐢
+  🐢 @module index.html
+  🐢 @author AetherCast Team
+-->
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 🐢 Content Security Policy for Electron security -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:;">
+    <title>AetherCast</title>
+  </head>
+  <body class="bg-dark-900 text-dark-100 overflow-hidden">
+    <!-- 🐢 React application root -->
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
