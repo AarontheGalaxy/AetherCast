@@ -38,7 +38,7 @@ const HEVC_PROFILE_MAIN10: &str = "HEVC_Main10";
 const H264_PROFILE_HIGH: &str = "H264_High";
 
 /// 🐢 Encoded video frame (NAL units) - ready for WebRTC transmission
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct EncodedFrame {
     /// 🐢 Encoded data (H.264/H.265 NAL units)
     pub data: Vec<u8>,

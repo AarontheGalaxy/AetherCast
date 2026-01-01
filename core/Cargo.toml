@@ -76,6 +76,8 @@ base64 = "0.21"
 bytes = "1.5"
 parking_lot = "0.12"
 crossbeam-channel = "0.5"
+once_cell = "1.19"
+get_if_addrs = "0.5"
 
 [build-dependencies]
 cc = "1.0"

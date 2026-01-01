@@ -82,21 +82,21 @@ impl MDNSDiscovery {
         }
 
         // 🐢 Enhanced properties for TV compatibility
-        let properties = [
-            ("version", "1.0.0"),
-            ("platform", "macos"),
-            ("features", "screen-capture,webrtc,hevc"),
-            ("codec", "h265,h264"),
-            ("latency", "low"),
-        ];
+        let properties: std::collections::HashMap<String, String> = [
+            ("version".to_string(), "1.0.0".to_string()),
+            ("platform".to_string(), "macos".to_string()),
+            ("features".to_string(), "screen-capture,webrtc,hevc".to_string()),
+            ("codec".to_string(), "h265,h264".to_string()),
+            ("latency".to_string(), "low".to_string()),
+        ].into_iter().collect();
 
         let service_info = ServiceInfo::new(
             SERVICE_TYPE,
             &self.service_name,
             host,
-            &ip_addresses.first().map(|s| s.as_str()).unwrap_or("127.0.0.1"),
+            ip_addresses.first().map(|s| s.as_str()).unwrap_or("127.0.0.1"),
             port,
-            Some(properties.into_iter().collect()),
+            properties,
         ).map_err(|e| AetherError::DiscoveryError(e.to_string()))?;
 
         self.mdns.register(service_info)
