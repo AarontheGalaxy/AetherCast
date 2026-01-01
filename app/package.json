@@ -77,14 +77,8 @@
       "entitlements": "entitlements.mac.plist",
       "entitlementsInherit": "entitlements.mac.plist",
       "target": [
-        {
-          "target": "dmg",
-          "arch": ["universal"]
-        },
-        {
-          "target": "zip",
-          "arch": ["universal"]
-        }
+        "dmg",
+        "zip"
       ],
       "artifactName": "${productName}-${version}-${arch}.${ext}"
     },
