@@ -30,9 +30,8 @@ jobs:
 
       # 🐢 Setup Rust toolchain
       - name: 🦀 Setup Rust
-        uses: dtolnay/rust-action@stable
+        uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
           components: clippy, rustfmt
 
       # 🐢 Cache Rust dependencies
@@ -119,7 +118,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 🦀 Setup Rust
-        uses: dtolnay/rust-action@stable
+        uses: dtolnay/rust-toolchain@stable
 
       - name: 📦 Setup Node.js
         uses: actions/setup-node@v4
