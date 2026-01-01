@@ -69,6 +69,7 @@
   "build": {
     "appId": "com.aethercast.app",
     "productName": "AetherCast",
+    "copyright": "Copyright © 2024 Eren (@AarontheGalaxy). All rights reserved.",
     "mac": {
       "category": "public.app-category.utilities",
       "icon": "assets/icon.icns",
@@ -76,9 +77,39 @@
       "entitlements": "entitlements.mac.plist",
       "entitlementsInherit": "entitlements.mac.plist",
       "target": [
-        "dmg",
-        "zip"
-      ]
+        {
+          "target": "dmg",
+          "arch": ["universal"]
+        },
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        }
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "backgroundColor": "#0f0f14",
+      "icon": "assets/icon.icns",
+      "iconSize": 128,
+      "window": {
+        "width": 600,
+        "height": 400
+      },
+      "contents": [
+        {
+          "x": 170,
+          "y": 180,
+          "type": "file"
+        },
+        {
+          "x": 430,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "title": "Install AetherCast"
     },
     "files": [
       "dist/**/*",

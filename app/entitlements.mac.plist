@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  🐢 AetherCast - macOS Entitlements
+  🐢 Developed by Eren (@AarontheGalaxy - https://github.com/AarontheGalaxy)
+  
+  This file declares the app's entitlements for macOS security features.
+  Required for screen capture, network access, and proper sandboxing.
+-->
+<plist version="1.0">
+<dict>
+    <!-- 🐢 Allow hardened runtime with exceptions for screen capture -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    
+    <!-- 🐢 Allow unsigned executable memory (required for V8/Electron) -->
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    
+    <!-- 🐢 Allow DYLD environment variables (for development) -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    
+    <!-- 🐢 Screen capture access (critical for AetherCast) -->
+    <key>com.apple.security.device.screen-capture</key>
+    <true/>
+    
+    <!-- 🐢 Network access for WebRTC streaming -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    
+    <!-- 🐢 Network server for signaling and discovery -->
+    <key>com.apple.security.network.server</key>
+    <true/>
+</dict>
+</plist>

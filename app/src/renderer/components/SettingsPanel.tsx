@@ -4,14 +4,17 @@
  * 🐢
  * 🐢 Expandable settings panel for configuring quality presets,
  * 🐢 bitrate, and display selection for multi-monitor setups.
+ * 🐢 Includes GitHub Star button for community support.
  * 🐢
  * 🐢 @module SettingsPanel
  * 🐢 @author Eren (@AarontheGalaxy)
  */
 
 import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Monitor, ChevronDown } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
+import { GitHubStarButton } from './AboutPanel';
 
 // 🐢 Quality preset options
 const QUALITY_PRESETS = [
@@ -144,6 +147,12 @@ export function SettingsPanel() {
               Settings cannot be changed while streaming
             </p>
           )}
+          
+          {/* 🐢 Divider */}
+          <div className="border-t border-dark-700 pt-4" />
+          
+          {/* 🐢 GitHub Star Button */}
+          <GitHubStarButton />
         </div>
       )}
     </div>

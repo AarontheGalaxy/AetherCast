@@ -198,35 +198,115 @@ function createWindow() {
 /**
  * 🐢 Create system tray icon and menu
  * 🐢 Allows quick access to streaming controls from menu bar
+ * 🐢 Supports background operation when main window is closed
  */
 function createTray() {
-  // 🐢 Create a simple tray icon (in production, use a proper icon file)
-  const icon = nativeImage.createEmpty();
+  // 🐢 Create a tray icon - uses template image for macOS dark/light mode
+  const iconPath = path.join(__dirname, '../../assets/tray-icon.png');
+  let icon: Electron.NativeImage;
+  
+  try {
+    icon = nativeImage.createFromPath(iconPath);
+    // 🐢 Set as template for macOS automatic dark/light mode
+    icon.setTemplateImage(true);
+  } catch {
+    // 🐢 Fallback: create a simple colored icon
+    icon = nativeImage.createEmpty();
+  }
+  
   tray = new Tray(icon);
   
-  const contextMenu = Menu.buildFromTemplate([
-    { label: 'Open AetherCast', click: () => mainWindow?.show() },
-    { type: 'separator' },
-    { 
-      label: 'Start Streaming', 
-      click: () => {
-        aethercast.startStreaming();
-        mainWindow?.webContents.send('streaming-state-changed', true);
-      }
-    },
-    { 
-      label: 'Stop Streaming', 
-      click: () => {
-        aethercast.stopStreaming();
-        mainWindow?.webContents.send('streaming-state-changed', false);
-      }
-    },
-    { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() },
-  ]);
+  // 🐢 Build dynamic context menu based on streaming state
+  const updateTrayMenu = () => {
+    const isStreaming = aethercast.isStreaming();
+    const pin = aethercast.getPin();
+    
+    const contextMenu = Menu.buildFromTemplate([
+      { 
+        label: '📺 AetherCast', 
+        enabled: false,
+      },
+      { type: 'separator' },
+      { 
+        label: isStreaming ? '🔴 Streaming...' : '⚪ Not Streaming',
+        enabled: false,
+      },
+      {
+        label: `PIN: ${pin}`,
+        enabled: false,
+      },
+      { type: 'separator' },
+      { 
+        label: 'Show Window', 
+        click: () => {
+          if (mainWindow) {
+            mainWindow.show();
+            mainWindow.focus();
+          } else {
+            createWindow();
+          }
+        }
+      },
+      { type: 'separator' },
+      { 
+        label: isStreaming ? 'Stop Streaming' : 'Start Streaming', 
+        click: async () => {
+          if (isStreaming) {
+            await aethercast.stopStreaming();
+          } else {
+            await aethercast.startStreaming();
+          }
+          mainWindow?.webContents.send('streaming-state-changed', !isStreaming);
+          updateTrayMenu(); // 🐢 Refresh menu after state change
+        }
+      },
+      { 
+        label: 'Regenerate PIN', 
+        click: () => {
+          const newPin = aethercast.regeneratePin();
+          mainWindow?.webContents.send('pin-changed', newPin);
+          updateTrayMenu();
+        }
+      },
+      { type: 'separator' },
+      { 
+        label: 'About AetherCast',
+        click: () => {
+          mainWindow?.webContents.send('show-about');
+        }
+      },
+      { type: 'separator' },
+      { 
+        label: 'Quit AetherCast', 
+        accelerator: 'Command+Q',
+        click: () => app.quit() 
+      },
+    ]);
 
-  tray.setToolTip('AetherCast');
-  tray.setContextMenu(contextMenu);
+    tray?.setContextMenu(contextMenu);
+  };
+
+  // 🐢 Initial menu setup
+  updateTrayMenu();
+  
+  // 🐢 Update menu periodically to reflect streaming state
+  setInterval(updateTrayMenu, 5000);
+
+  tray.setToolTip('AetherCast - Screen Mirroring');
+  
+  // 🐢 Click to show/hide window
+  tray.on('click', () => {
+    if (mainWindow?.isVisible()) {
+      mainWindow.hide();
+    } else {
+      if (mainWindow) {
+        mainWindow.show();
+        mainWindow.focus();
+      } else {
+        createWindow();
+      }
+    }
+  });
 }
 
 /**

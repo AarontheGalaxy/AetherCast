@@ -72,6 +72,88 @@ This will:
 3. Enter the 4-digit PIN shown in the AetherCast app
 4. Enjoy your mirrored screen!
 
+## 📦 How to Install
+
+### Option 1: Download DMG (Recommended)
+
+1. Go to [Releases](https://github.com/AarontheGalaxy/AetherCast/releases)
+2. Download `AetherCast-1.0.0-universal.dmg`
+3. Open the DMG file
+4. Drag AetherCast to your Applications folder
+5. Launch from Applications or Spotlight
+
+<div align="center">
+
+![Install Screenshot Placeholder](https://via.placeholder.com/600x400/0f0f14/3b82f6?text=Drag+AetherCast+to+Applications)
+
+_Drag the AetherCast icon to your Applications folder_
+
+</div>
+
+### Option 2: Build from Source
+
+```bash
+# Clone repository
+git clone https://github.com/AarontheGalaxy/AetherCast.git
+cd AetherCast
+
+# Run setup script (installs all dependencies)
+chmod +x setup.sh && ./setup.sh
+
+# Build the DMG installer
+cd app && npm run package:mac
+```
+
+The DMG will be created in `app/release/`.
+
+### Universal Binary Support
+
+AetherCast builds as a **Universal Binary**, meaning the same DMG works on both:
+
+- 🍎 **Apple Silicon** (M1/M2/M3/M4)
+- 💻 **Intel Macs** (x86_64)
+
+### First Launch
+
+On first launch, macOS will ask for **Screen Recording** permission:
+
+1. Click "Open System Preferences" when prompted
+2. Go to **Privacy & Security → Screen Recording**
+3. Enable the toggle for **AetherCast**
+4. Restart the app
+
+## 📈 Performance Specs
+
+### Hardware Acceleration Features
+
+| Feature                   | Apple Silicon        | Intel Mac          |
+| ------------------------- | -------------------- | ------------------ |
+| **Video Encoder**         | HEVC (H.265) + H.264 | H.264 only         |
+| **Hardware Acceleration** | VideoToolbox         | VideoToolbox       |
+| **Max Resolution**        | 4K @ 120Hz           | 4K @ 60Hz          |
+| **ProMotion Support**     | ✅ 24-120Hz dynamic  | ❌ Fixed rate      |
+| **Zero-Copy Capture**     | ✅ IOSurface → GPU   | ✅ IOSurface → GPU |
+| **Power Efficiency**      | Excellent            | Good               |
+
+### Encoding Specifications
+
+| Preset | Codec | Profile | Entropy | Rate Control | B-Frames |
+| ------ | ----- | ------- | ------- | ------------ | -------- |
+| Low    | H.264 | Main    | CABAC   | VBR          | 0        |
+| Medium | H.264 | High    | CABAC   | VBR          | 0        |
+| High   | HEVC  | Main    | CABAC   | Leaky Bucket | 0        |
+| Ultra  | HEVC  | Main10  | CABAC   | Leaky Bucket | 0        |
+
+### Network & WebRTC Tuning
+
+| Parameter       | Value          | Description                      |
+| --------------- | -------------- | -------------------------------- |
+| Jitter Buffer   | 10-100ms       | Adaptive sizing based on network |
+| Rate Control    | Leaky Bucket   | Smooth bandwidth usage           |
+| ICE Gathering   | Aggressive     | Fast connection establishment    |
+| mDNS Discovery  | 500ms interval | 2× faster than default           |
+| NACK Retransmit | Enabled        | Fast packet loss recovery        |
+
 ## 🏗️ Architecture
 
 ```
@@ -255,6 +337,7 @@ VideoToolboxConfig {
 ```
 
 **Key Optimizations:**
+
 - **HEVC (H.265)**: 40-50% better compression vs H.264 at same quality
 - **Zero Latency Mode**: Eliminates encoder buffering for real-time streaming
 - **CABAC Entropy Coding**: Superior compression for high-motion content
@@ -280,6 +363,7 @@ LeakyBucketRateControl {
 ```
 
 **Network Optimizations:**
+
 - **Dynamic Jitter Buffer**: Adapts 10-100ms based on network conditions
 - **NACK Retransmission**: Fast packet loss recovery
 - **Adaptive Bitrate**: REMB-based bandwidth estimation
@@ -301,12 +385,13 @@ AggressiveDiscoveryConfig {
 
 Capture adapts to your display's native refresh rate, including ProMotion:
 
-| Display Type | Supported Rates |
-| ------------ | --------------- |
-| Standard     | 60 Hz           |
+| Display Type | Supported Rates            |
+| ------------ | -------------------------- |
+| Standard     | 60 Hz                      |
 | ProMotion    | 24, 30, 48, 60, 90, 120 Hz |
 
 **Capture Optimizations:**
+
 - **IOSurface Zero-Copy**: Direct GPU texture transfer, no CPU involvement
 - **Native Refresh Detection**: Matches display for smooth scrolling
 - **Minimal Vsync Delay**: Reduces end-to-end latency
@@ -324,6 +409,7 @@ Statistics → Stack Allocation → Immediate JS Object
 ```
 
 **FFI Characteristics:**
+
 - **FFI Overhead**: <1μs per call (Neon native bindings)
 - **Lock Contention**: Minimal (parking_lot with spin-wait)
 - **Memory Allocation**: Pre-allocated buffers reused across frames
