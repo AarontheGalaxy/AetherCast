@@ -131,15 +131,26 @@ jobs:
         working-directory: ./core
         run: cargo build --release
 
+      - name: 🎨 Generate App Icon
+        working-directory: ./app
+        run: ./scripts/generate-icon.sh
+
       - name: 📦 Package Electron App
         working-directory: ./app
         run: npm run package:mac
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 📤 Upload Package
+      - name: 📤 Upload DMG Package
         uses: actions/upload-artifact@v4
         with:
-          name: aethercast-package
-          path: app/release/*.dmg
+          name: aethercast-dmg
+          path: app/dist/*.dmg
+          retention-days: 30
+
+      - name: 📤 Upload ZIP Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: aethercast-zip
+          path: app/dist/*.zip
           retention-days: 30

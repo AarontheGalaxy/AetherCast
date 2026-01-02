@@ -28,6 +28,8 @@
     "start": "electron .",
     "package": "npm run build && electron-builder",
     "package:mac": "npm run build && electron-builder --mac",
+    "dist": "npm run build:rust && npm run build && electron-builder --mac",
+    "dist:full": "cd ../core && cargo build --release && cd ../app && npm run build && electron-builder --mac",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit"
   },
@@ -67,9 +69,9 @@
     "vite-plugin-electron": "^0.28.0"
   },
   "build": {
-    "appId": "com.aethercast.app",
+    "appId": "com.aaronthegalaxy.aethercast",
     "productName": "AetherCast",
-    "copyright": "Copyright © 2024 @AarontheGalaxy (https://github.com/AarontheGalaxy). All rights reserved.",
+    "copyright": "Copyright © 2024-2026 @AarontheGalaxy. All rights reserved.",
     "mac": {
       "category": "public.app-category.utilities",
       "icon": "assets/icon.icns",
@@ -80,7 +82,8 @@
         "dmg",
         "zip"
       ],
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "darkModeSupport": true
     },
     "dmg": {
       "backgroundColor": "#0f0f14",
@@ -88,22 +91,22 @@
       "iconSize": 128,
       "window": {
         "width": 600,
-        "height": 400
+        "height": 420
       },
       "contents": [
         {
           "x": 170,
-          "y": 180,
+          "y": 200,
           "type": "file"
         },
         {
           "x": 430,
-          "y": 180,
+          "y": 200,
           "type": "link",
           "path": "/Applications"
         }
       ],
-      "title": "Install AetherCast"
+      "title": "Install AetherCast 🐢"
     },
     "files": [
       "dist/**/*",
@@ -112,13 +115,14 @@
     ],
     "directories": {
       "buildResources": "assets",
-      "output": "release"
+      "output": "dist"
     },
     "extraResources": [
       {
         "from": "../core/target/release/libaethercast_core.dylib",
-        "to": "native/libaethercast_core.dylib"
+        "to": "bin/libaethercast_core.dylib"
       }
-    ]
+    ],
+    "afterSign": null
   }
 }

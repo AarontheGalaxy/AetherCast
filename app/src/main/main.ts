@@ -12,6 +12,54 @@
 
 import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage, shell } from 'electron';
 import * as path from 'path';
+import * as fs from 'fs';
+
+// 🐢 ═══════════════════════════════════════════════════════════════════════════════
+// 🐢 NATIVE LIBRARY PATH DETECTION - Development vs Production
+// 🐢 ═══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🐢 Get the path to the native Rust library
+ * 🐢 In development: Uses local target/release/ directory
+ * 🐢 In production: Uses bundled path in app's Resources directory
+ */
+function getNativeLibraryPath(): string {
+  const isDev = !app.isPackaged;
+  const libraryName = 'libaethercast_core.dylib';
+  
+  if (isDev) {
+    // 🐢 Development: Use local Cargo build output
+    const devPath = path.join(__dirname, '..', '..', '..', '..', 'core', 'target', 'release', libraryName);
+    console.log(`[AetherCast-Core] Development mode - Native library path: ${devPath}`);
+    return devPath;
+  } else {
+    // 🐢 Production: Use bundled library in app Resources/bin/
+    const prodPath = path.join(process.resourcesPath, 'bin', libraryName);
+    console.log(`[AetherCast-Core] Production mode - Native library path: ${prodPath}`);
+    return prodPath;
+  }
+}
+
+/**
+ * 🐢 Check if native library exists and log status
+ */
+function checkNativeLibrary(): boolean {
+  const libPath = getNativeLibraryPath();
+  const exists = fs.existsSync(libPath);
+  
+  if (exists) {
+    console.log(`[AetherCast-Core] ✅ Native library found: ${libPath}`);
+  } else {
+    console.warn(`[AetherCast-Core] ⚠️ Native library not found: ${libPath}`);
+    console.warn('[AetherCast-Core] 🐢 Running in mock mode - build Rust core with: cargo build --release');
+  }
+  
+  return exists;
+}
+
+// 🐢 Store native library availability
+const nativeLibraryAvailable = checkNativeLibrary();
+const nativeLibraryPath = getNativeLibraryPath();
 
 // 🐢 AetherCast ASCII Banner - prints on startup
 const AETHERCAST_BANNER = `
