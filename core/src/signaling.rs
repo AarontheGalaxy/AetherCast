@@ -17,7 +17,7 @@ use warp::ws::{Message, WebSocket};
 use warp::http::Response;
 use futures::{StreamExt, SinkExt};
 use serde::{Serialize, Deserialize};
-use tracing::{info, debug, warn};
+use tracing::{info, debug, warn, error};
 
 // 🐢 Embed the TV receiver HTML at compile time
 const RECEIVER_HTML: &str = include_str!("../../receiver/index.html");
