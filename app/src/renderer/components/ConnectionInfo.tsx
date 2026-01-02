@@ -18,8 +18,8 @@ export function ConnectionInfo() {
   const { localAddress, signalingUrl, config } = useAetherCastStore();
   const [copied, setCopied] = useState(false);
 
-  // 🐢 Construct the receiver URL
-  const receiverUrl = `http://${localAddress}:${(config.signalingPort || 8080) + 1}`;
+  // 🐢 Construct the receiver URL (same port as signaling server)
+  const receiverUrl = `http://${localAddress}:${config.signalingPort || 8080}`;
 
   // 🐢 Copy URL to clipboard
   const handleCopy = async () => {

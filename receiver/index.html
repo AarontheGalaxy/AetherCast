@@ -557,10 +557,11 @@
       }
 
       detectServerUrl() {
-        // Get the WebSocket URL from the current page URL
+        // 🐢 Get the WebSocket URL from the current page URL
+        // The receiver HTML is served from the same server as the WebSocket
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const host = window.location.hostname;
-        const port = parseInt(window.location.port) - 1 || 8080;
+        const port = window.location.port || '8080';
         this.wsUrl = `${protocol}//${host}:${port}/ws`;
         console.log('[AetherCast] 🐢 WebSocket URL:', this.wsUrl);
       }

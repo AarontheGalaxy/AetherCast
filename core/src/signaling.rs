@@ -3,6 +3,7 @@
 //! 🐢
 //! 🐢 Handles SDP offer/answer exchange and ICE candidate signaling
 //! 🐢 with PIN-based authentication for secure TV pairing.
+//! 🐢 Also serves the TV receiver web application at the root path.
 
 use crate::pairing::PinPairing;
 use crate::error::{AetherError, Result};
@@ -13,9 +14,13 @@ use parking_lot::RwLock;
 use tokio::sync::broadcast;
 use warp::Filter;
 use warp::ws::{Message, WebSocket};
+use warp::http::Response;
 use futures::{StreamExt, SinkExt};
 use serde::{Serialize, Deserialize};
-use tracing::{info, debug, warn, error};
+use tracing::{info, debug, warn};
+
+// 🐢 Embed the TV receiver HTML at compile time
+const RECEIVER_HTML: &str = include_str!("../../receiver/index.html");
 
 /// 🐢 Signaling message types for WebRTC negotiation
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -133,6 +138,15 @@ impl SignalingServer {
         let port = self.port;
 
         tokio::spawn(async move {
+            // 🐢 Serve the TV receiver HTML at root path
+            let receiver_html = warp::path::end()
+                .map(|| {
+                    Response::builder()
+                        .header("Content-Type", "text/html; charset=utf-8")
+                        .body(RECEIVER_HTML)
+                        .unwrap()
+                });
+
             // WebSocket route
             let ws_route = warp::path("ws")
                 .and(warp::ws())
@@ -155,9 +169,10 @@ impl SignalingServer {
                 .allow_methods(vec!["GET", "POST", "OPTIONS"])
                 .allow_headers(vec!["Content-Type"]);
 
-            let routes = ws_route.or(health).with(cors);
+            let routes = receiver_html.or(ws_route).or(health).with(cors);
 
             info!("🐢 Signaling server listening on port {}", port);
+            info!("🐢 TV Receiver available at http://YOUR_IP:{}", port);
             warp::serve(routes).run(([0, 0, 0, 0], port)).await;
         });
 

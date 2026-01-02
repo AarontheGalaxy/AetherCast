@@ -128,11 +128,12 @@ export function QRCodeDisplay() {
     return `aethercast://${host}:${port}?pin=${pin}`;
   }, [pin, localAddress, signalingUrl]);
   
-  // 🐢 Receiver URL for display
+  // 🐢 Receiver URL for display (same port as signaling server)
   const receiverUrl = useMemo(() => {
     const host = localAddress || 'your-mac-ip';
-    return `http://${host}:8081`;
-  }, [localAddress]);
+    const port = signalingUrl?.match(/:(\d+)/)?.[1] || '8080';
+    return `http://${host}:${port}`;
+  }, [localAddress, signalingUrl]);
 
   return (
     <motion.div
