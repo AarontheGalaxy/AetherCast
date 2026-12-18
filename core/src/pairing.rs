@@ -4,9 +4,9 @@
 //! 🐢 Provides secure 4-digit PIN pairing between the Mac and TV.
 //! 🐢 Includes expiration, lockout protection, and failed attempt tracking.
 
-use std::sync::Arc;
 use parking_lot::RwLock;
 use rand::Rng;
+use std::sync::Arc;
 use tracing::{info, warn};
 
 /// 🐢 4-digit PIN pairing system with security features
@@ -31,7 +31,7 @@ impl PinPairing {
             max_failed_attempts: 5,
             lockout_until: Arc::new(RwLock::new(None)),
         };
-        
+
         // 🐢 Generate initial PIN
         pairing.regenerate_pin();
         pairing
@@ -48,18 +48,19 @@ impl PinPairing {
     /// 🐢 Generate a new 4-digit PIN
     pub fn regenerate_pin(&self) -> String {
         let mut rng = rand::thread_rng();
-        let pin: String = (0..4)
-            .map(|_| rng.gen_range(0..10).to_string())
-            .collect();
-        
+        let pin: String = (0..4).map(|_| rng.gen_range(0..10).to_string()).collect();
+
         *self.current_pin.write() = pin.clone();
         *self.pin_expiry.write() = Some(
-            std::time::Instant::now() + std::time::Duration::from_secs(self.pin_lifetime_secs)
+            std::time::Instant::now() + std::time::Duration::from_secs(self.pin_lifetime_secs),
         );
         *self.failed_attempts.write() = 0;
         *self.lockout_until.write() = None;
-        
-        info!("🐢 Generated new PIN (expires in {} seconds)", self.pin_lifetime_secs);
+
+        info!(
+            "🐢 Generated new PIN (expires in {} seconds)",
+            self.pin_lifetime_secs
+        );
         pin
     }
 
@@ -72,7 +73,7 @@ impl PinPairing {
                 return self.regenerate_pin();
             }
         }
-        
+
         self.current_pin.read().clone()
     }
 
@@ -95,7 +96,7 @@ impl PinPairing {
         }
 
         let current = self.current_pin.read().clone();
-        
+
         if pin == current {
             // 🐢 Reset failed attempts on success
             *self.failed_attempts.write() = 0;
@@ -105,18 +106,19 @@ impl PinPairing {
             // 🐢 Increment failed attempts
             let mut attempts = self.failed_attempts.write();
             *attempts += 1;
-            
+
             if *attempts >= self.max_failed_attempts {
                 // 🐢 Lock out for 5 minutes
                 let lockout_duration = std::time::Duration::from_secs(300);
-                *self.lockout_until.write() = Some(
-                    std::time::Instant::now() + lockout_duration
-                );
+                *self.lockout_until.write() = Some(std::time::Instant::now() + lockout_duration);
                 warn!("🐢 Too many failed PIN attempts, locking out for 5 minutes");
             } else {
-                warn!("🐢 Invalid PIN attempt ({}/{})", *attempts, self.max_failed_attempts);
+                warn!(
+                    "🐢 Invalid PIN attempt ({}/{})",
+                    *attempts, self.max_failed_attempts
+                );
             }
-            
+
             false
         }
     }
@@ -197,11 +199,11 @@ mod tests {
     fn test_failed_attempts_tracking() {
         let pairing = PinPairing::new();
         let _ = pairing.get_pin();
-        
+
         // Try wrong PINs
         pairing.verify_pin("9999");
         assert_eq!(pairing.failed_attempts(), 1);
-        
+
         pairing.verify_pin("9999");
         assert_eq!(pairing.failed_attempts(), 2);
     }

@@ -10,7 +10,8 @@
  * 🐢 @author @AarontheGalaxy
  */
 
-import { app, BrowserWindow, ipcMain, screen, systemPreferences, Tray, Menu, nativeImage, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, shell } from 'electron';
+import { networkInterfaces } from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -57,9 +58,8 @@ function checkNativeLibrary(): boolean {
   return exists;
 }
 
-// 🐢 Store native library availability
-const nativeLibraryAvailable = checkNativeLibrary();
-const nativeLibraryPath = getNativeLibraryPath();
+// 🐢 Check native library availability (logs a notice when running in mock mode)
+checkNativeLibrary();
 
 // 🐢 AetherCast ASCII Banner - prints on startup
 const AETHERCAST_BANNER = `
@@ -189,10 +189,9 @@ const aethercast = {
 
   // 🐢 Get local network address for receiver connection
   getLocalAddress() {
-    const { networkInterfaces } = require('os');
     const nets = networkInterfaces();
     for (const name of Object.keys(nets)) {
-      for (const net of nets[name]) {
+      for (const net of nets[name] ?? []) {
         if (net.family === 'IPv4' && !net.internal) {
           return net.address;
         }

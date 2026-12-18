@@ -5,19 +5,19 @@
 //! 🐢 with PIN-based authentication for secure TV pairing.
 //! 🐢 Also serves the TV receiver web application at the root path.
 
-use crate::pairing::PinPairing;
 use crate::error::{AetherError, Result};
+use crate::pairing::PinPairing;
 
-use std::sync::Arc;
-use std::collections::HashMap;
+use futures::{SinkExt, StreamExt};
 use parking_lot::RwLock;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::Arc;
 use tokio::sync::broadcast;
-use warp::Filter;
-use warp::ws::{Message, WebSocket};
+use tracing::{debug, error, info, warn};
 use warp::http::Response;
-use futures::{StreamExt, SinkExt};
-use serde::{Serialize, Deserialize};
-use tracing::{info, debug, warn, error};
+use warp::ws::{Message, WebSocket};
+use warp::Filter;
 
 // 🐢 Embed the TV receiver HTML at compile time
 const RECEIVER_HTML: &str = include_str!("../../receiver/index.html");
@@ -29,56 +29,52 @@ pub enum SignalingMessage {
     /// 🐢 PIN authentication request
     #[serde(rename = "auth")]
     Auth { pin: String },
-    
+
     /// 🐢 Authentication response
     #[serde(rename = "auth_result")]
     AuthResult { success: bool, message: String },
-    
+
     /// 🐢 SDP offer from receiver
     #[serde(rename = "offer")]
     Offer { sdp: String },
-    
+
     /// 🐢 SDP answer from sender
     #[serde(rename = "answer")]
     Answer { sdp: String },
-    
+
     /// 🐢 ICE candidate for connection
     #[serde(rename = "ice")]
-    IceCandidate { 
+    IceCandidate {
         candidate: String,
         #[serde(rename = "sdpMid")]
         sdp_mid: Option<String>,
         #[serde(rename = "sdpMLineIndex")]
         sdp_mline_index: Option<u32>,
     },
-    
+
     /// 🐢 Stream started notification
     #[serde(rename = "stream_start")]
-    StreamStart { 
-        width: u32, 
-        height: u32, 
-        fps: u32 
-    },
-    
+    StreamStart { width: u32, height: u32, fps: u32 },
+
     /// 🐢 Stream stopped notification
     #[serde(rename = "stream_stop")]
     StreamStop,
-    
+
     /// 🐢 Identify request (flash TV screen)
     #[serde(rename = "identify")]
     Identify,
-    
+
     /// 🐢 Ping/Pong for keepalive
     #[serde(rename = "ping")]
     Ping,
-    
+
     #[serde(rename = "pong")]
     Pong,
-    
+
     /// 🐢 Error message
     #[serde(rename = "error")]
     Error { message: String },
-    
+
     /// 🐢 Client info
     #[serde(rename = "info")]
     Info {
@@ -110,9 +106,9 @@ impl SignalingServer {
     /// 🐢 Create and start a new signaling server
     pub async fn new(port: u16, pairing: PinPairing) -> Result<Self> {
         info!("🐢 Creating signaling server on port {}", port);
-        
+
         let (broadcast_tx, _) = broadcast::channel(100);
-        
+
         let server = Self {
             port,
             pairing,
@@ -139,13 +135,12 @@ impl SignalingServer {
 
         tokio::spawn(async move {
             // 🐢 Serve the TV receiver HTML at root path
-            let receiver_html = warp::path::end()
-                .map(|| {
-                    Response::builder()
-                        .header("Content-Type", "text/html; charset=utf-8")
-                        .body(RECEIVER_HTML)
-                        .unwrap()
-                });
+            let receiver_html = warp::path::end().map(|| {
+                Response::builder()
+                    .header("Content-Type", "text/html; charset=utf-8")
+                    .body(RECEIVER_HTML)
+                    .unwrap()
+            });
 
             // WebSocket route
             let ws_route = warp::path("ws")
@@ -228,13 +223,16 @@ async fn handle_connection(
     let mut is_authenticated = false;
 
     // 🐢 Add client to list (unauthenticated initially)
-    clients.write().insert(client_id.clone(), ClientInfo {
-        id: client_id.clone(),
-        name: "Unknown".to_string(),
-        client_type: "unknown".to_string(),
-        is_authenticated: false,
-        connected_at: std::time::Instant::now(),
-    });
+    clients.write().insert(
+        client_id.clone(),
+        ClientInfo {
+            id: client_id.clone(),
+            name: "Unknown".to_string(),
+            client_type: "unknown".to_string(),
+            is_authenticated: false,
+            connected_at: std::time::Instant::now(),
+        },
+    );
 
     // Handle incoming messages
     loop {
@@ -265,8 +263,8 @@ async fn handle_connection(
                                         }
                                         Err(e) => {
                                             error!("Error handling message: {:?}", e);
-                                            let error_msg = SignalingMessage::Error { 
-                                                message: e.to_string() 
+                                            let error_msg = SignalingMessage::Error {
+                                                message: e.to_string()
                                             };
                                             let error_text = serde_json::to_string(&error_msg).unwrap();
                                             let _ = ws_sender.send(Message::text(error_text)).await;
@@ -288,7 +286,7 @@ async fn handle_connection(
                     None => break,
                 }
             }
-            
+
             // Forward broadcast messages to authenticated clients
             broadcast_msg = broadcast_rx.recv() => {
                 if is_authenticated {
@@ -321,7 +319,7 @@ async fn handle_message(
         SignalingMessage::Auth { pin } => {
             let success = pairing.verify_pin(pin);
             *is_authenticated = success;
-            
+
             // 🐢 Update client authentication status
             if let Some(client) = clients.write().get_mut(client_id) {
                 client.is_authenticated = success;
@@ -331,34 +329,45 @@ async fn handle_message(
                 info!("🐢 Client {} authenticated successfully", client_id);
                 "Authentication successful".to_string()
             } else {
-                warn!("🐢 Client {} failed authentication - invalid PIN", client_id);
+                warn!(
+                    "🐢 Client {} failed authentication - invalid PIN",
+                    client_id
+                );
                 "Invalid PIN".to_string()
             };
 
             Ok(Some(SignalingMessage::AuthResult { success, message }))
         }
 
-        SignalingMessage::Info { client_name, client_type } => {
+        SignalingMessage::Info {
+            client_name,
+            client_type,
+        } => {
             if let Some(client) = clients.write().get_mut(client_id) {
                 client.name = client_name.clone();
                 client.client_type = client_type.clone();
             }
-            info!("🐢 Client {} identified as {} ({})", client_id, client_name, client_type);
+            info!(
+                "🐢 Client {} identified as {} ({})",
+                client_id, client_name, client_type
+            );
             Ok(None)
         }
 
         SignalingMessage::Offer { sdp: _ } => {
             if !*is_authenticated {
-                return Err(AetherError::PairingError("🐢 Not authenticated - please enter PIN first".to_string()));
+                return Err(AetherError::PairingError(
+                    "🐢 Not authenticated - please enter PIN first".to_string(),
+                ));
             }
-            
+
             debug!("🐢 Received SDP offer from {}", client_id);
-            
+
             // 🐢 In a real implementation, this would:
             // 🐢 1. Create WebRTC peer connection
             // 🐢 2. Set remote description with offer
             // 🐢 3. Create and return answer
-            
+
             // 🐢 For now, broadcast to let the host handle it
             let _ = broadcast_tx.send(message.clone());
             Ok(None)
@@ -366,9 +375,11 @@ async fn handle_message(
 
         SignalingMessage::Answer { sdp: _ } => {
             if !*is_authenticated {
-                return Err(AetherError::PairingError("🐢 Not authenticated".to_string()));
+                return Err(AetherError::PairingError(
+                    "🐢 Not authenticated".to_string(),
+                ));
             }
-            
+
             debug!("🐢 Received SDP answer");
             let _ = broadcast_tx.send(message.clone());
             Ok(None)
@@ -376,24 +387,29 @@ async fn handle_message(
 
         SignalingMessage::IceCandidate { .. } => {
             if !*is_authenticated {
-                return Err(AetherError::PairingError("🐢 Not authenticated".to_string()));
+                return Err(AetherError::PairingError(
+                    "🐢 Not authenticated".to_string(),
+                ));
             }
-            
+
             debug!("🐢 Received ICE candidate");
             let _ = broadcast_tx.send(message.clone());
             Ok(None)
         }
 
-        SignalingMessage::Ping => {
-            Ok(Some(SignalingMessage::Pong))
-        }
+        SignalingMessage::Ping => Ok(Some(SignalingMessage::Pong)),
 
         SignalingMessage::Identify => {
             if !*is_authenticated {
-                return Err(AetherError::PairingError("🐢 Not authenticated".to_string()));
+                return Err(AetherError::PairingError(
+                    "🐢 Not authenticated".to_string(),
+                ));
             }
-            
-            info!("🐢 Identify request from {} - flashing TV screen", client_id);
+
+            info!(
+                "🐢 Identify request from {} - flashing TV screen",
+                client_id
+            );
             let _ = broadcast_tx.send(message.clone());
             Ok(None)
         }
@@ -408,7 +424,9 @@ mod tests {
 
     #[test]
     fn test_message_serialization() {
-        let msg = SignalingMessage::Auth { pin: "1234".to_string() };
+        let msg = SignalingMessage::Auth {
+            pin: "1234".to_string(),
+        };
         let json = serde_json::to_string(&msg).unwrap();
         assert!(json.contains("auth"));
         assert!(json.contains("1234"));

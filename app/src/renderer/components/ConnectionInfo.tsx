@@ -15,7 +15,7 @@ import { useAetherCastStore } from '../store/useAetherCastStore';
 
 // 🐢 Connection info display component
 export function ConnectionInfo() {
-  const { localAddress, signalingUrl, config } = useAetherCastStore();
+  const { localAddress, config } = useAetherCastStore();
   const [copied, setCopied] = useState(false);
 
   // 🐢 Construct the receiver URL (same port as signaling server)

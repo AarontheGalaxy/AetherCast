@@ -67,7 +67,7 @@ jobs:
       # 🐢 Lint TypeScript/React code
       - name: 🧹 Lint Code
         working-directory: ./app
-        run: npm run lint || true
+        run: npm run lint
 
       # 🐢 Build Rust core library
       - name: 🦀 Build Rust Core
@@ -82,12 +82,13 @@ jobs:
       # 🐢 Check Rust formatting
       - name: 📝 Check Rust Format
         working-directory: ./core
-        run: cargo fmt --check || true
+        run: cargo fmt --check
 
       # 🐢 Run Clippy lints
       - name: 🔎 Clippy Analysis
         working-directory: ./core
-        run: cargo clippy --release -- -D warnings || true
+        continue-on-error: true
+        run: cargo clippy --release -- -D warnings
 
       # 🐢 Build Electron app
       - name: 🏗️ Build Electron App

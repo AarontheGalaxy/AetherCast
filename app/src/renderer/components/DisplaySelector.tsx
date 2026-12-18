@@ -44,7 +44,7 @@ export function DisplaySelector() {
       setSelectedDisplay(displayId);
       // 🐢 Also update via IPC if needed
       try {
-        // @ts-ignore - API may be extended
+        // @ts-expect-error - API may be extended
         await window.aethercast?.selectDisplay?.(displayId);
       } catch (e) {
         // 🐢 Fallback - API may not be available

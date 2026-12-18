@@ -9,11 +9,11 @@ use crate::capture::CapturedFrame;
 use crate::config::{StreamConfig, VideoCodec};
 use crate::error::{AetherError, Result};
 
+use crossbeam_channel::{bounded, Receiver, Sender};
+use parking_lot::RwLock;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
-use parking_lot::RwLock;
-use crossbeam_channel::{Sender, Receiver, bounded};
-use tracing::{info, debug, warn, error};
+use tracing::{debug, error, info, warn};
 
 // 🐢 ═══════════════════════════════════════════════════════════════════════════════
 // 🐢 HEVC/H.265 OPTIMIZATION CONSTANTS - Tuned for Apple Silicon (M1/M2/M3/M4)
@@ -141,18 +141,23 @@ impl VideoEncoder {
     /// 🐢 Create a new video encoder with Apple Silicon GPU acceleration
     /// 🐢 Automatically selects HEVC on M1/M2/M3/M4 chips for 40% better compression
     pub fn new(config: StreamConfig) -> Result<Self> {
-        info!("[AetherCast-Core] 🐢 Creating VideoEncoder: {} @ {} kbps, codec: {:?}",
-              format!("{}x{}", config.width, config.height),
-              config.bitrate_kbps,
-              config.codec);
-        
+        info!(
+            "[AetherCast-Core] 🐢 Creating VideoEncoder: {} @ {} kbps, codec: {:?}",
+            format!("{}x{}", config.width, config.height),
+            config.bitrate_kbps,
+            config.codec
+        );
+
         // 🐢 Detect Apple Silicon and enable HEVC optimization
         let is_apple_silicon = Self::detect_apple_silicon();
         let vtb_config = Self::create_optimized_config(&config, is_apple_silicon);
-        
+
         if is_apple_silicon {
             info!("[AetherCast-Core] 🐢 Apple Silicon detected - enabling HEVC hardware encoding");
-            info!("[AetherCast-Core] 🐢 Zero-latency mode: {}", vtb_config.zero_latency);
+            info!(
+                "[AetherCast-Core] 🐢 Zero-latency mode: {}",
+                vtb_config.zero_latency
+            );
         }
 
         // 🐢 Create channel for encoded frames with minimal queue for low latency
@@ -197,42 +202,66 @@ impl VideoEncoder {
     }
 
     /// 🐢 Create optimized VideoToolbox configuration based on hardware
-    fn create_optimized_config(config: &StreamConfig, is_apple_silicon: bool) -> VideoToolboxConfig {
+    fn create_optimized_config(
+        config: &StreamConfig,
+        is_apple_silicon: bool,
+    ) -> VideoToolboxConfig {
         let mut vtb_config = VideoToolboxConfig::default();
-        
+
         // 🐢 Apple Silicon specific optimizations
         if is_apple_silicon {
             vtb_config.hardware_acceleration = true;
             vtb_config.realtime_priority = true;
-            
+
             // 🐢 Enable HEVC Main10 for HDR content on Pro/Max chips
             if config.width >= 3840 {
                 vtb_config.hevc_main10 = true;
             }
         }
-        
+
         // 🐢 Zero-latency optimizations for screen mirroring
         if config.low_latency {
             vtb_config.zero_latency = true;
             vtb_config.max_b_frames = 0;
             vtb_config.rate_control = RateControlMode::CBR;
         }
-        
+
         vtb_config
     }
 
     /// 🐢 Initialize VideoToolbox compression session with zero-latency settings
     fn init_compression_session(&self) -> Result<()> {
         info!("[AetherCast-Core] 🐢 Initializing VideoToolbox compression session...");
-        info!("[AetherCast-Core] 🐢   - Resolution: {}x{}", self.config.width, self.config.height);
-        info!("[AetherCast-Core] 🐢   - Target bitrate: {} kbps", self.config.bitrate_kbps);
+        info!(
+            "[AetherCast-Core] 🐢   - Resolution: {}x{}",
+            self.config.width, self.config.height
+        );
+        info!(
+            "[AetherCast-Core] 🐢   - Target bitrate: {} kbps",
+            self.config.bitrate_kbps
+        );
         info!("[AetherCast-Core] 🐢   - Codec: {:?}", self.config.codec);
-        info!("[AetherCast-Core] 🐢   - Hardware acceleration: {}", self.vtb_config.hardware_acceleration);
-        info!("[AetherCast-Core] 🐢   - Zero-latency mode: {}", self.vtb_config.zero_latency);
-        info!("[AetherCast-Core] 🐢   - Real-time priority: {}", self.vtb_config.realtime_priority);
-        info!("[AetherCast-Core] 🐢   - Max B-frames: {}", self.vtb_config.max_b_frames);
-        info!("[AetherCast-Core] 🐢   - Rate control: {:?}", self.vtb_config.rate_control);
-        
+        info!(
+            "[AetherCast-Core] 🐢   - Hardware acceleration: {}",
+            self.vtb_config.hardware_acceleration
+        );
+        info!(
+            "[AetherCast-Core] 🐢   - Zero-latency mode: {}",
+            self.vtb_config.zero_latency
+        );
+        info!(
+            "[AetherCast-Core] 🐢   - Real-time priority: {}",
+            self.vtb_config.realtime_priority
+        );
+        info!(
+            "[AetherCast-Core] 🐢   - Max B-frames: {}",
+            self.vtb_config.max_b_frames
+        );
+        info!(
+            "[AetherCast-Core] 🐢   - Rate control: {:?}",
+            self.vtb_config.rate_control
+        );
+
         // 🐢 In production implementation:
         // 🐢 1. VTCompressionSessionCreate with kCMVideoCodecType_HEVC or kCMVideoCodecType_H264
         // 🐢 2. VTSessionSetProperty for:
@@ -242,20 +271,25 @@ impl VideoEncoder {
         // 🐢    - kVTCompressionPropertyKey_AverageBitRate = bitrate
         // 🐢    - kVTCompressionPropertyKey_ProfileLevel = HEVC_Main_AutoLevel
         // 🐢 3. VTCompressionSessionPrepareToEncodeFrames
-        
+
         Ok(())
     }
 
     /// 🐢 Start the encoder with frame input - zero-latency optimized
     pub fn start(&mut self, frame_receiver: Receiver<CapturedFrame>) -> Result<()> {
         if self.is_running.load(Ordering::SeqCst) {
-            return Err(AetherError::EncodingError("[AetherCast-Core] 🐢 Already encoding".to_string()));
+            return Err(AetherError::EncodingError(
+                "[AetherCast-Core] 🐢 Already encoding".to_string(),
+            ));
         }
 
         self.init_compression_session()?;
 
         info!("[AetherCast-Core] 🐢 Starting video encoder pipeline...");
-        info!("[AetherCast-Core] 🐢 HEVC optimization: {:?}", self.config.codec);
+        info!(
+            "[AetherCast-Core] 🐢 HEVC optimization: {:?}",
+            self.config.codec
+        );
         self.is_running.store(true, Ordering::SeqCst);
 
         // 🐢 Start encoding thread with real-time priority
@@ -283,7 +317,12 @@ impl VideoEncoder {
                     encode_latency_sum,
                 );
             })
-            .map_err(|e| AetherError::EncodingError(format!("[AetherCast-Core] 🐢 Failed to spawn encoder thread: {}", e)))?;
+            .map_err(|e| {
+                AetherError::EncodingError(format!(
+                    "[AetherCast-Core] 🐢 Failed to spawn encoder thread: {}",
+                    e
+                ))
+            })?;
 
         Ok(())
     }
@@ -300,7 +339,10 @@ impl VideoEncoder {
         keyframe_interval: u32,
         encode_latency_sum: Arc<AtomicU64>,
     ) {
-        info!("[AetherCast-Core] 🐢 Encoder loop started (zero-latency: {})", vtb_config.zero_latency);
+        info!(
+            "[AetherCast-Core] 🐢 Encoder loop started (zero-latency: {})",
+            vtb_config.zero_latency
+        );
 
         while is_running.load(Ordering::SeqCst) {
             // 🐢 Minimal timeout for zero-latency operation
@@ -308,13 +350,19 @@ impl VideoEncoder {
                 Ok(frame) => {
                     let encode_start = std::time::Instant::now();
                     let frame_num = frame_count.fetch_add(1, Ordering::SeqCst);
-                    
+
                     // 🐢 Encode the frame using VideoToolbox with HEVC/H.264
-                    match Self::encode_frame_hevc(&frame, &config, &vtb_config, frame_num, keyframe_interval) {
+                    match Self::encode_frame_hevc(
+                        &frame,
+                        &config,
+                        &vtb_config,
+                        frame_num,
+                        keyframe_interval,
+                    ) {
                         Ok(encoded) => {
                             let encode_time_us = encode_start.elapsed().as_micros() as u64;
                             encode_latency_sum.fetch_add(encode_time_us, Ordering::SeqCst);
-                            
+
                             // 🐢 Update statistics
                             {
                                 let mut s = stats.write();
@@ -325,17 +373,25 @@ impl VideoEncoder {
                                 }
                                 if s.frames_encoded > 0 {
                                     s.average_frame_size = s.bytes_encoded / s.frames_encoded;
-                                    s.avg_encode_latency_us = encode_latency_sum.load(Ordering::SeqCst) / s.frames_encoded;
+                                    s.avg_encode_latency_us = encode_latency_sum
+                                        .load(Ordering::SeqCst)
+                                        / s.frames_encoded;
                                 }
                             }
 
                             // 🐢 Send encoded frame to streaming pipeline (non-blocking for low latency)
                             if let Err(e) = encoded_sender.try_send(encoded) {
-                                debug!("[AetherCast-Core] 🐢 Frame queue full, dropping frame: {:?}", e);
+                                debug!(
+                                    "[AetherCast-Core] 🐢 Frame queue full, dropping frame: {:?}",
+                                    e
+                                );
                             }
                         }
                         Err(e) => {
-                            error!("[AetherCast-Core] 🐢 Failed to encode frame {}: {:?}", frame_num, e);
+                            error!(
+                                "[AetherCast-Core] 🐢 Failed to encode frame {}: {:?}",
+                                frame_num, e
+                            );
                         }
                     }
                 }
@@ -364,26 +420,26 @@ impl VideoEncoder {
         // 🐢 In production VideoToolbox implementation:
         // 🐢 1. Create CVPixelBuffer from frame data (zero-copy via IOSurface)
         // 🐢 2. Submit to VTCompressionSession with kVTEncodeFrameOptionKey_ForceKeyFrame if needed
-        // 🐢 3. Receive compressed CMSampleBuffer in callback  
+        // 🐢 3. Receive compressed CMSampleBuffer in callback
         // 🐢 4. Extract NAL units from CMBlockBuffer
         // 🐢 5. For HEVC: Extract VPS, SPS, PPS from parameter sets
-        
+
         let is_keyframe = frame_number % keyframe_interval as u64 == 0;
-        
+
         // 🐢 Simulate HEVC/H.264 encoding based on codec selection
         let mut encoded_data = Vec::new();
         let is_hevc = matches!(config.codec, VideoCodec::H265);
-        
+
         if is_keyframe {
             if is_hevc {
                 // 🐢 HEVC VPS NAL unit (simulated)
                 encoded_data.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x40, 0x01]);
                 encoded_data.extend_from_slice(&[0x0c, 0x01, 0xff, 0xff]);
-                
+
                 // 🐢 HEVC SPS NAL unit (simulated)
                 encoded_data.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x42, 0x01]);
                 encoded_data.extend_from_slice(&[0x01, 0x01, 0x60, 0x00]);
-                
+
                 // 🐢 HEVC PPS NAL unit (simulated)
                 encoded_data.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x44, 0x01]);
                 encoded_data.extend_from_slice(&[0xc0, 0xf3, 0xc0, 0x02]);
@@ -391,35 +447,47 @@ impl VideoEncoder {
                 // 🐢 H.264 SPS NAL unit (simulated)
                 encoded_data.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x67]);
                 encoded_data.extend_from_slice(&[0x42, 0x00, 0x1e, 0x8d, 0x68]);
-                
+
                 // 🐢 H.264 PPS NAL unit (simulated)
                 encoded_data.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x68]);
                 encoded_data.extend_from_slice(&[0xce, 0x3c, 0x80]);
             }
         }
-        
+
         // 🐢 IDR or P-frame NAL unit based on codec
         let nal_type = if is_hevc {
-            if is_keyframe { 0x26 } else { 0x02 } // HEVC IDR/Trail_R
+            if is_keyframe {
+                0x26
+            } else {
+                0x02
+            } // HEVC IDR/Trail_R
         } else {
-            if is_keyframe { 0x65 } else { 0x41 } // H.264 IDR/Non-IDR
+            if is_keyframe {
+                0x65
+            } else {
+                0x41
+            } // H.264 IDR/Non-IDR
         };
         encoded_data.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, nal_type]);
-        
+
         // 🐢 Calculate target frame size based on bitrate and HEVC efficiency
         let base_bytes_per_frame = (config.bitrate_kbps as usize * 1000 / 8) / config.fps as usize;
-        let efficiency_factor = if is_hevc { HEVC_BITRATE_EFFICIENCY_FACTOR } else { 1.0 };
+        let efficiency_factor = if is_hevc {
+            HEVC_BITRATE_EFFICIENCY_FACTOR
+        } else {
+            1.0
+        };
         let target_bytes_per_frame = (base_bytes_per_frame as f32 * efficiency_factor) as usize;
-        
+
         let frame_size = if is_keyframe {
             target_bytes_per_frame * 3 // 🐢 Keyframes are larger
         } else {
             target_bytes_per_frame
         };
-        
+
         // 🐢 Add simulated compressed data
         encoded_data.resize(frame_size.min(65536), 0x00);
-        
+
         let pts = frame.timestamp / 1000; // Convert ns to μs
         let size = encoded_data.len();
 
@@ -473,7 +541,10 @@ impl VideoEncoder {
 
     /// 🐢 Update bitrate dynamically (adaptive bitrate)
     pub fn set_bitrate(&mut self, bitrate_kbps: u32) {
-        info!("[AetherCast-Core] 🐢 Updating bitrate to {} kbps", bitrate_kbps);
+        info!(
+            "[AetherCast-Core] 🐢 Updating bitrate to {} kbps",
+            bitrate_kbps
+        );
         self.config.bitrate_kbps = bitrate_kbps;
         // 🐢 In production: VTSessionSetProperty(kVTCompressionPropertyKey_AverageBitRate)
     }

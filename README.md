@@ -21,7 +21,9 @@
 [![Electron](https://img.shields.io/badge/Electron-28+-47848F?logo=electron)](https://www.electronjs.org/)
 [![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react)](https://reactjs.org/)
 
-**AetherCast** is a high-performance, open-source wireless screen mirroring application that streams your macOS display to any Smart TV with a web browser. Built with Rust for maximum performance and Electron for a beautiful native experience.
+**AetherCast** is an open-source wireless screen mirroring project that aims to stream your macOS display to any Smart TV with a web browser, with a Rust core and an Electron interface.
+
+> **Project status: prototype.** The Electron interface, PIN pairing, device discovery, signaling server and TV receiver page are built. The screen capture and video encoding stages in the Rust core are still simulated: `capture.rs` produces placeholder frames and `encoder.rs` emits synthetic H.264/HEVC data instead of calling ScreenCaptureKit and VideoToolbox. Without the native core the app runs in mock mode with simulated stats. The features below describe the target design.
 
 [Features](#-features) •
 [Quick Start](#-quick-start) •
@@ -130,13 +132,13 @@ http://<your-mac-ip>:8081?pin=1234
 
 ## 📦 How to Install
 
-### Option 1: Download DMG (Recommended)
+### Option 1: Build a DMG locally
 
-1. Go to [Releases](https://github.com/AarontheGalaxy/AetherCast/releases)
-2. Download `AetherCast-1.0.0-universal.dmg`
-3. Open the DMG file
-4. Drag AetherCast to your Applications folder
-5. Launch from Applications or Spotlight
+There is no published release yet. Build the DMG yourself with the steps in Option 2, then:
+
+1. Open the DMG file
+2. Drag AetherCast to your Applications folder
+3. Launch from Applications or Spotlight
 
 <div align="center">
 
@@ -374,14 +376,14 @@ cd app && npm run typecheck
 
 ## 📊 Performance
 
-| Quality Preset | Resolution | FPS | Bitrate | CPU Usage\* | Latency\* |
-| -------------- | ---------- | --- | ------- | ----------- | --------- |
-| Low            | 1280×720   | 30  | 2 Mbps  | ~5%         | ~30ms     |
-| Medium         | 1920×1080  | 30  | 5 Mbps  | ~8%         | ~25ms     |
-| High           | 1920×1080  | 60  | 10 Mbps | ~12%        | ~20ms     |
-| Ultra          | 3840×2160  | 60  | 25 Mbps | ~20%        | ~35ms     |
+| Quality Preset | Resolution | FPS | Bitrate |
+| -------------- | ---------- | --- | ------- |
+| Low            | 1280×720   | 30  | 2 Mbps  |
+| Medium         | 1920×1080  | 30  | 5 Mbps  |
+| High           | 1920×1080  | 60  | 10 Mbps |
+| Ultra          | 3840×2160  | 60  | 25 Mbps |
 
-\*Tested on Apple M1 MacBook Pro on 5GHz WiFi
+These are the configured encoder presets. CPU usage and latency will be measured once the real capture and encoding pipeline replaces the simulated one.
 
 ## ⚡ Performance & Optimization
 

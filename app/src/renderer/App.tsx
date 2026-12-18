@@ -60,11 +60,11 @@ export default function App() {
     
     // 🐢 Listen for show-about event from main process (tray menu)
     const handleShowAbout = () => setShowAbout(true);
-    // @ts-ignore - electron API
+    // @ts-expect-error - electron API
     window.electron?.onShowAbout?.(handleShowAbout);
     
     return () => {
-      // @ts-ignore - electron API
+      // @ts-expect-error - electron API
       window.electron?.removeShowAboutListener?.(handleShowAbout);
     };
   }, [initialize]);

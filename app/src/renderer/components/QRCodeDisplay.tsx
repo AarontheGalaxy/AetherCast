@@ -18,7 +18,6 @@ import { useAetherCastStore } from '../store/useAetherCastStore';
 
 // 🐢 QR Code generation constants
 const QR_SIZE = 21; // Version 1 QR code (21x21 modules)
-const MODULE_SIZE = 6; // Pixels per module
 
 // 🐢 Generate QR code data matrix using simplified encoding
 // 🐢 This is a basic QR-like visual pattern for demo purposes
@@ -85,7 +84,6 @@ function generateQRMatrix(data: string): boolean[][] {
 // 🐢 QR Code SVG renderer
 function QRCodeSVG({ data, size = 140 }: { data: string; size?: number }) {
   const matrix = useMemo(() => generateQRMatrix(data), [data]);
-  const moduleSize = size / QR_SIZE;
   
   return (
     <svg

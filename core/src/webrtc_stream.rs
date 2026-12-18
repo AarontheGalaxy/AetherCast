@@ -9,13 +9,13 @@
 use crate::encoder::EncodedFrame;
 use crate::error::{AetherError, Result};
 
+use crossbeam_channel::Receiver;
+use parking_lot::RwLock;
+use serde::{Deserialize, Serialize};
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
-use std::collections::VecDeque;
-use parking_lot::RwLock;
-use crossbeam_channel::Receiver;
-use tracing::{info, debug, warn};
-use serde::{Serialize, Deserialize};
+use tracing::{debug, info, warn};
 
 // 🐢 ═══════════════════════════════════════════════════════════════════════════════
 // 🐢 WEBRTC OPTIMIZATION CONSTANTS - Tuned for Wi-Fi streaming
@@ -110,7 +110,7 @@ impl LeakyBucket {
         self.drain();
         let capacity_bytes = self.capacity_ms * self.drain_rate_bps;
         let current = self.current_bytes.load(Ordering::SeqCst);
-        
+
         if current + bytes <= capacity_bytes {
             self.current_bytes.fetch_add(bytes, Ordering::SeqCst);
             true
@@ -126,7 +126,8 @@ impl LeakyBucket {
         if elapsed_ms > 0 {
             let drain_bytes = elapsed_ms * self.drain_rate_bps;
             let current = self.current_bytes.load(Ordering::SeqCst);
-            self.current_bytes.store(current.saturating_sub(drain_bytes), Ordering::SeqCst);
+            self.current_bytes
+                .store(current.saturating_sub(drain_bytes), Ordering::SeqCst);
             *last = std::time::Instant::now();
         }
     }
@@ -168,7 +169,7 @@ impl JitterBuffer {
     pub fn push(&self, frame: EncodedFrame) {
         let mut buf = self.buffer.write();
         buf.push_back(frame);
-        
+
         // 🐢 Trim buffer if too large
         while buf.len() > 30 {
             buf.pop_front();
@@ -190,7 +191,7 @@ impl JitterBuffer {
         let mut jitter = self.estimated_jitter_ms.write();
         // 🐢 Exponential moving average for jitter
         *jitter = *jitter * 0.9 + delta_ms.abs() * 0.1;
-        
+
         // 🐢 Adapt target depth based on jitter
         let new_target = (JITTER_BUFFER_TARGET_MS as f64 + *jitter * 2.0) as u64;
         let clamped = new_target.clamp(JITTER_BUFFER_MIN_MS, JITTER_BUFFER_MAX_MS);
@@ -225,10 +226,10 @@ impl WebRTCStreamer {
     /// 🐢 Create a new WebRTC streamer with leaky bucket rate control
     pub fn new() -> Result<Self> {
         info!("[AetherCast-Core] 🐢 Creating WebRTC streamer with leaky bucket rate control...");
-        
+
         let mut initial_stats = StreamerStats::default();
         initial_stats.abr_factor = 1.0;
-        
+
         Ok(Self {
             is_running: Arc::new(AtomicBool::new(false)),
             peers: Arc::new(RwLock::new(Vec::new())),
@@ -246,11 +247,16 @@ impl WebRTCStreamer {
     /// 🐢 Start the streamer with encoded frame input and rate control
     pub fn start(&mut self, encoded_receiver: Receiver<EncodedFrame>) -> Result<()> {
         if self.is_running.load(Ordering::SeqCst) {
-            return Err(AetherError::WebRTCError("[AetherCast-Core] 🐢 Already streaming".to_string()));
+            return Err(AetherError::WebRTCError(
+                "[AetherCast-Core] 🐢 Already streaming".to_string(),
+            ));
         }
 
         info!("[AetherCast-Core] 🐢 Starting WebRTC streamer with leaky bucket rate control...");
-        info!("[AetherCast-Core] 🐢 Jitter buffer: {} - {} ms", JITTER_BUFFER_MIN_MS, JITTER_BUFFER_MAX_MS);
+        info!(
+            "[AetherCast-Core] 🐢 Jitter buffer: {} - {} ms",
+            JITTER_BUFFER_MIN_MS, JITTER_BUFFER_MAX_MS
+        );
         self.is_running.store(true, Ordering::SeqCst);
 
         // 🐢 Start streaming thread with rate control
@@ -263,9 +269,21 @@ impl WebRTCStreamer {
         std::thread::Builder::new()
             .name("aethercast-webrtc".to_string())
             .spawn(move || {
-                Self::streaming_loop_optimized(is_running, encoded_receiver, peers, stats, leaky_bucket, jitter_buffer);
+                Self::streaming_loop_optimized(
+                    is_running,
+                    encoded_receiver,
+                    peers,
+                    stats,
+                    leaky_bucket,
+                    jitter_buffer,
+                );
             })
-            .map_err(|e| AetherError::WebRTCError(format!("[AetherCast-Core] 🐢 Failed to spawn WebRTC thread: {}", e)))?;
+            .map_err(|e| {
+                AetherError::WebRTCError(format!(
+                    "[AetherCast-Core] 🐢 Failed to spawn WebRTC thread: {}",
+                    e
+                ))
+            })?;
 
         Ok(())
     }
@@ -285,12 +303,12 @@ impl WebRTCStreamer {
             match encoded_receiver.recv_timeout(std::time::Duration::from_millis(16)) {
                 Ok(frame) => {
                     let frame_size = frame.size as u64;
-                    
+
                     // 🐢 Leaky bucket rate control - prevents lag spikes
                     if leaky_bucket.try_add(frame_size) {
                         // 🐢 Send frame to all connected peers
                         let peer_count = peers.read().len();
-                        
+
                         if peer_count > 0 {
                             // 🐢 Update statistics with rate control info
                             {
@@ -301,7 +319,7 @@ impl WebRTCStreamer {
                                 s.bucket_fill_ms = leaky_bucket.fill_level_ms();
                                 s.avg_jitter_ms = jitter_buffer.jitter_ms();
                             }
-                            
+
                             debug!("[AetherCast-Core] 🐢 Sent frame {} to {} peers ({} bytes, bucket: {}ms)",
                                    frame.frame_number, peer_count, frame.size, leaky_bucket.fill_level_ms());
                         }
@@ -336,17 +354,17 @@ impl WebRTCStreamer {
 
         info!("[AetherCast-Core] 🐢 Stopping WebRTC streamer...");
         self.is_running.store(false, Ordering::SeqCst);
-        
+
         // 🐢 Close all peer connections
         self.peers.write().clear();
-        
+
         Ok(())
     }
 
     /// 🐢 Handle incoming SDP offer from a TV receiver
     pub async fn handle_offer(&self, peer_id: &str, sdp: &str) -> Result<String> {
         info!("🐢 Handling SDP offer from peer {}", peer_id);
-        
+
         // 🐢 In real implementation:
         // 🐢 1. Parse remote SDP
         // 🐢 2. Create peer connection
@@ -401,7 +419,10 @@ a=fmtp:96 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
 
     /// 🐢 Handle ICE candidate from peer
     pub async fn handle_ice_candidate(&self, peer_id: &str, candidate: &str) -> Result<()> {
-        debug!("🐢 Received ICE candidate from peer {}: {}", peer_id, candidate);
+        debug!(
+            "🐢 Received ICE candidate from peer {}: {}",
+            peer_id, candidate
+        );
         // 🐢 In real implementation, add ICE candidate to peer connection
         Ok(())
     }

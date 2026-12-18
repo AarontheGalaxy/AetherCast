@@ -15,7 +15,7 @@ fn main() {
     println!("cargo:rustc-link-lib=framework=AVFoundation");
     println!("cargo:rustc-link-lib=framework=Metal");
     println!("cargo:rustc-link-lib=framework=IOSurface");
-    
+
     // Rerun if build script changes
     println!("cargo:rerun-if-changed=build.rs");
 }

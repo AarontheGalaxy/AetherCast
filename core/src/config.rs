@@ -45,40 +45,40 @@ impl Default for VideoCodec {
 pub struct StreamConfig {
     /// 🐢 Quality preset
     pub preset: QualityPreset,
-    
+
     /// 🐢 Target width in pixels (0 = auto)
     pub width: u32,
-    
+
     /// 🐢 Target height in pixels (0 = auto)
     pub height: u32,
-    
+
     /// 🐢 Target frame rate
     pub fps: u32,
-    
+
     /// 🐢 Target bitrate in kbps
     pub bitrate_kbps: u32,
-    
+
     /// 🐢 Video codec
     pub codec: VideoCodec,
-    
+
     /// 🐢 Enable hardware acceleration (VideoToolbox)
     pub hardware_acceleration: bool,
-    
+
     /// 🐢 Capture cursor
     pub capture_cursor: bool,
-    
+
     /// 🐢 Capture audio (screen audio)
     pub capture_audio: bool,
-    
+
     /// 🐢 Low latency mode (reduces quality for lower latency)
     pub low_latency: bool,
-    
+
     /// 🐢 Display ID to capture (0 = primary display)
     pub display_id: u32,
-    
+
     /// 🐢 Signaling server port
     pub signaling_port: u16,
-    
+
     /// 🐢 mDNS service name
     pub service_name: String,
 }

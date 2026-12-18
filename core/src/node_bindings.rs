@@ -18,29 +18,27 @@
 //! 🐢 - Lock contention: minimal (parking_lot with spin-wait)
 //! 🐢 - Memory allocation: pre-allocated buffers reused across frames
 
+use crate::{config::QualityPreset, AetherCast, StreamConfig, StreamStats};
 use neon::prelude::*;
-use crate::{AetherCast, StreamConfig, StreamStats, config::QualityPreset};
-use std::sync::Arc;
-use parking_lot::Mutex;
 use once_cell::sync::Lazy;
+use parking_lot::Mutex;
+use std::sync::Arc;
 
 // 🐢 Global AetherCast instance - thread-safe singleton
 // 🐢 Uses parking_lot for better performance than std::sync::Mutex
 // 🐢 Lock-free fast path when uncontended (common case)
-static AETHERCAST: Lazy<Arc<Mutex<Option<AetherCast>>>> = Lazy::new(|| {
-    Arc::new(Mutex::new(None))
-});
+static AETHERCAST: Lazy<Arc<Mutex<Option<AetherCast>>>> = Lazy::new(|| Arc::new(Mutex::new(None)));
 
 /// 🐢 Initialize AetherCast with configuration from JavaScript
 fn init(mut cx: FunctionContext) -> JsResult<JsBoolean> {
     let config_obj = cx.argument::<JsObject>(0)?;
-    
+
     // 🐢 Parse configuration from JS object
     let preset_str = config_obj
         .get::<JsString, _, _>(&mut cx, "preset")
         .map(|s| s.value(&mut cx))
         .unwrap_or_else(|_| "high".to_string());
-    
+
     let preset = match preset_str.as_str() {
         "low" => QualityPreset::Low,
         "medium" => QualityPreset::Medium,
@@ -70,7 +68,7 @@ fn init(mut cx: FunctionContext) -> JsResult<JsBoolean> {
 
     let aethercast = AetherCast::with_config(config);
     *AETHERCAST.lock() = Some(aethercast);
-    
+
     Ok(cx.boolean(true))
 }
 
@@ -93,15 +91,18 @@ fn start_streaming(mut cx: FunctionContext) -> JsResult<JsPromise> {
                     aethercast.start_streaming().await
                 })
             } else {
-                Err(crate::AetherError::Internal("[AetherCast-Core] Not initialized - call init() first".to_string()))
+                Err(crate::AetherError::Internal(
+                    "[AetherCast-Core] Not initialized - call init() first".to_string(),
+                ))
             }
         };
 
-        deferred.settle_with(&channel, move |mut cx| {
-            match result {
-                Ok(_) => Ok(cx.boolean(true)),
-                Err(e) => cx.throw_error(format!("[AetherCast-Core] Streaming error: {}", e.to_string())),
-            }
+        deferred.settle_with(&channel, move |mut cx| match result {
+            Ok(_) => Ok(cx.boolean(true)),
+            Err(e) => cx.throw_error(format!(
+                "[AetherCast-Core] Streaming error: {}",
+                e.to_string()
+            )),
         });
     });
 
@@ -125,11 +126,12 @@ fn stop_streaming(mut cx: FunctionContext) -> JsResult<JsPromise> {
             }
         };
 
-        deferred.settle_with(&channel, move |mut cx| {
-            match result {
-                Ok(_) => Ok(cx.boolean(true)),
-                Err(e) => cx.throw_error(format!("[AetherCast-Core] Stop streaming error: {}", e.to_string())),
-            }
+        deferred.settle_with(&channel, move |mut cx| match result {
+            Ok(_) => Ok(cx.boolean(true)),
+            Err(e) => cx.throw_error(format!(
+                "[AetherCast-Core] Stop streaming error: {}",
+                e.to_string()
+            )),
         });
     });
 
@@ -202,7 +204,7 @@ fn is_streaming(mut cx: FunctionContext) -> JsResult<JsBoolean> {
 /// 🐢 Get available displays for capture
 fn get_displays(mut cx: FunctionContext) -> JsResult<JsArray> {
     use crate::capture::ScreenCapture;
-    
+
     let displays = ScreenCapture::get_displays().unwrap_or_default();
     let arr = cx.empty_array();
 
@@ -218,7 +220,7 @@ fn get_displays(mut cx: FunctionContext) -> JsResult<JsArray> {
         obj.set(&mut cx, "height", height)?;
         let is_primary = cx.boolean(display.is_primary);
         obj.set(&mut cx, "isPrimary", is_primary)?;
-        
+
         arr.set(&mut cx, i as u32, obj)?;
     }
 
@@ -229,7 +231,7 @@ fn get_displays(mut cx: FunctionContext) -> JsResult<JsArray> {
 /// 🐢 Hot-reload support for bitrate and FPS adjustments without restart
 fn update_config(mut cx: FunctionContext) -> JsResult<JsBoolean> {
     let config_obj = cx.argument::<JsObject>(0)?;
-    
+
     let mut guard = AETHERCAST.lock();
     if let Some(ref mut aethercast) = *guard {
         let mut config = aethercast.get_config();
@@ -290,7 +292,7 @@ fn main(mut cx: ModuleContext) -> NeonResult<()> {
     // 🐢 Log startup banner in debug builds
     #[cfg(debug_assertions)]
     eprintln!("[AetherCast-Core] Neon native module loaded successfully");
-    
+
     cx.export_function("init", init)?;
     cx.export_function("startStreaming", start_streaming)?;
     cx.export_function("stopStreaming", stop_streaming)?;

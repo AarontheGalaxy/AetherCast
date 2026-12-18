@@ -9,11 +9,11 @@
 use crate::config::StreamConfig;
 use crate::error::{AetherError, Result};
 
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU32, Ordering};
-use std::sync::Arc;
+use crossbeam_channel::{bounded, Receiver, Sender};
 use parking_lot::RwLock;
-use crossbeam_channel::{Sender, Receiver, bounded};
-use tracing::{info, debug, warn};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::Arc;
+use tracing::{debug, info, warn};
 
 // 🐢 ═══════════════════════════════════════════════════════════════════════════════
 // 🐢 SCREENCAPTUREKIT OPTIMIZATION CONSTANTS
@@ -80,12 +80,17 @@ impl ScreenCapture {
         // 🐢 Detect display refresh rate
         let display_fps = Self::detect_display_refresh_rate();
         let target_fps = config.fps.min(display_fps);
-        
-        info!("[AetherCast-Core] 🐢 Creating ScreenCapture with {}x{} @ {} FPS", 
-              config.width, config.height, target_fps);
-        info!("[AetherCast-Core] 🐢 Display refresh rate: {} Hz (ProMotion: {})", 
-              display_fps, display_fps > 60);
-        
+
+        info!(
+            "[AetherCast-Core] 🐢 Creating ScreenCapture with {}x{} @ {} FPS",
+            config.width, config.height, target_fps
+        );
+        info!(
+            "[AetherCast-Core] 🐢 Display refresh rate: {} Hz (ProMotion: {})",
+            display_fps,
+            display_fps > 60
+        );
+
         // 🐢 Check for screen recording permission
         if !Self::check_permission() {
             warn!("[AetherCast-Core] 🐢 Screen recording permission not granted - will request on first capture");
@@ -138,9 +143,14 @@ impl ScreenCapture {
     /// 🐢 Update capture FPS to match display refresh rate dynamically
     pub fn match_display_refresh_rate(&self) {
         let display_fps = Self::detect_display_refresh_rate();
-        let old_rate = self.current_refresh_rate.swap(display_fps, Ordering::SeqCst);
+        let old_rate = self
+            .current_refresh_rate
+            .swap(display_fps, Ordering::SeqCst);
         if old_rate != display_fps {
-            info!("[AetherCast-Core] 🐢 Adapted to display refresh rate: {} Hz", display_fps);
+            info!(
+                "[AetherCast-Core] 🐢 Adapted to display refresh rate: {} Hz",
+                display_fps
+            );
         }
     }
 
@@ -175,7 +185,7 @@ impl ScreenCapture {
     pub fn get_displays() -> Result<Vec<DisplayInfo>> {
         // 🐢 In a real implementation, this would enumerate displays using ScreenCaptureKit
         info!("🐢 Enumerating available displays...");
-        
+
         Ok(vec![DisplayInfo {
             id: 0,
             name: "Primary Display".to_string(),
@@ -188,11 +198,13 @@ impl ScreenCapture {
     /// 🐢 Start capturing frames from the screen
     pub fn start(&mut self) -> Result<()> {
         if self.is_running.load(Ordering::SeqCst) {
-            return Err(AetherError::CaptureError("🐢 Already capturing".to_string()));
+            return Err(AetherError::CaptureError(
+                "🐢 Already capturing".to_string(),
+            ));
         }
 
         info!("🐢 Starting screen capture engine...");
-        
+
         self.is_running.store(true, Ordering::SeqCst);
         *self.start_time.write() = Some(std::time::Instant::now());
 
@@ -225,10 +237,10 @@ impl ScreenCapture {
 
         while is_running.load(Ordering::SeqCst) {
             let now = std::time::Instant::now();
-            
+
             // 🐢 Capture frame (in real implementation, this would use ScreenCaptureKit)
             let frame = Self::capture_frame(&config, frame_count.fetch_add(1, Ordering::SeqCst));
-            
+
             match frame_sender.try_send(frame) {
                 Ok(_) => {
                     let mut s = stats.write();
@@ -268,7 +280,7 @@ impl ScreenCapture {
         // 🐢 1. Get frame from ScreenCaptureKit's SCStreamOutput
         // 🐢 2. Access the IOSurface from the CMSampleBuffer
         // 🐢 3. Lock the IOSurface and copy pixel data
-        
+
         let width = config.width;
         let height = config.height;
         let bytes_per_pixel = 4; // BGRA

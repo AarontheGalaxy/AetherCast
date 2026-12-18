@@ -4,8 +4,8 @@
 //! 🐢 Standalone server for running AetherCast without Electron.
 //! 🐢 Useful for headless operation or CLI-based streaming.
 
-use aethercast_core::{AetherCast, StreamConfig, config::QualityPreset};
-use tracing::{info, error, Level};
+use aethercast_core::{config::QualityPreset, AetherCast, StreamConfig};
+use tracing::{error, info, Level};
 use tracing_subscriber::FmtSubscriber;
 
 #[tokio::main]
@@ -18,7 +18,8 @@ async fn main() -> anyhow::Result<()> {
         .pretty()
         .init();
 
-    println!(r#"
+    println!(
+        r#"
     ╔═══════════════════════════════════════════════════════════╗
     ║                                                           ║
     ║     █████╗ ███████╗████████╗██╗  ██╗███████╗██████╗      ║
@@ -36,13 +37,14 @@ async fn main() -> anyhow::Result<()> {
     ║  Visit: https://github.com/AarontheGalaxy                ║
     ║                                                           ║
     ╚═══════════════════════════════════════════════════════════╝
-    "#);
+    "#
+    );
 
     info!("[AetherCast-Core] Starting AetherCast server...");
 
     // 🐢 Parse command line arguments
     let args: Vec<String> = std::env::args().collect();
-    
+
     let preset = if args.contains(&"--low".to_string()) {
         QualityPreset::Low
     } else if args.contains(&"--medium".to_string()) {
@@ -53,7 +55,8 @@ async fn main() -> anyhow::Result<()> {
         QualityPreset::High
     };
 
-    let port: u16 = args.iter()
+    let port: u16 = args
+        .iter()
         .position(|a| a == "--port")
         .and_then(|i| args.get(i + 1))
         .and_then(|p| p.parse().ok())

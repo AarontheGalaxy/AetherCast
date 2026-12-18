@@ -11,7 +11,6 @@
  */
 
 import React, { useState, ChangeEvent } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Monitor, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { useAetherCastStore } from '../store/useAetherCastStore';
 import { GitHubStarButton } from './AboutPanel';

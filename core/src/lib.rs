@@ -10,26 +10,26 @@
 //! 🐢 - Zero-latency mode optimized for Apple Silicon (M1/M2/M3/M4)
 
 pub mod capture;
-pub mod encoder;
-pub mod webrtc_stream;
-pub mod signaling;
-pub mod discovery;
-pub mod pairing;
-pub mod node_bindings;
-pub mod error;
 pub mod config;
+pub mod discovery;
+pub mod encoder;
+pub mod error;
+pub mod node_bindings;
+pub mod pairing;
+pub mod signaling;
+pub mod webrtc_stream;
 
 pub use capture::ScreenCapture;
-pub use encoder::VideoEncoder;
-pub use webrtc_stream::WebRTCStreamer;
-pub use signaling::SignalingServer;
-pub use discovery::MDNSDiscovery;
-pub use pairing::PinPairing;
-pub use error::{AetherError, Result};
 pub use config::StreamConfig;
+pub use discovery::MDNSDiscovery;
+pub use encoder::VideoEncoder;
+pub use error::{AetherError, Result};
+pub use pairing::PinPairing;
+pub use signaling::SignalingServer;
+pub use webrtc_stream::WebRTCStreamer;
 
-use std::sync::Arc;
 use parking_lot::RwLock;
+use std::sync::Arc;
 use tracing::info;
 
 /// 🐢 AetherCast main engine that coordinates all components
@@ -54,7 +54,7 @@ impl AetherCast {
     /// 🐢 Create a new AetherCast instance with custom configuration
     pub fn with_config(config: StreamConfig) -> Self {
         info!("🐢 Initializing AetherCast v{}", env!("CARGO_PKG_VERSION"));
-        
+
         Self {
             config: Arc::new(RwLock::new(config)),
             capture: None,
@@ -115,7 +115,7 @@ impl AetherCast {
         }
 
         info!("🐢 Starting screen capture stream...");
-        
+
         // 🐢 Start the capture pipeline
         if let Some(ref mut capture) = self.capture {
             capture.start()?;
@@ -128,7 +128,7 @@ impl AetherCast {
     /// 🐢 Stop streaming
     pub async fn stop_streaming(&mut self) -> Result<()> {
         info!("🐢 Stopping screen capture stream...");
-        
+
         if let Some(ref mut capture) = self.capture {
             capture.stop()?;
         }
@@ -155,10 +155,26 @@ impl AetherCast {
     /// 🐢 Get streaming statistics
     pub fn get_stats(&self) -> StreamStats {
         StreamStats {
-            fps: self.capture.as_ref().map(|c| c.current_fps()).unwrap_or(0.0),
-            bitrate: self.encoder.as_ref().map(|e| e.current_bitrate()).unwrap_or(0),
-            latency_ms: self.streamer.as_ref().map(|s| s.current_latency()).unwrap_or(0.0),
-            connected_clients: self.signaling.as_ref().map(|s| s.connected_clients()).unwrap_or(0),
+            fps: self
+                .capture
+                .as_ref()
+                .map(|c| c.current_fps())
+                .unwrap_or(0.0),
+            bitrate: self
+                .encoder
+                .as_ref()
+                .map(|e| e.current_bitrate())
+                .unwrap_or(0),
+            latency_ms: self
+                .streamer
+                .as_ref()
+                .map(|s| s.current_latency())
+                .unwrap_or(0.0),
+            connected_clients: self
+                .signaling
+                .as_ref()
+                .map(|s| s.connected_clients())
+                .unwrap_or(0),
             is_streaming: *self.is_streaming.read(),
         }
     }
